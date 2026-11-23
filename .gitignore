@@ -13,3 +13,6 @@ __pycache__/
 *.pyc
 /dist/
 .pytest_cache/
+
+# planos de ação (rascunhos privados de cada projeto e o template; o template tem o seu próprio .git)
+/action_plans/
