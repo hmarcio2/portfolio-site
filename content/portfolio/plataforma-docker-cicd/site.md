@@ -15,7 +15,7 @@ A necessidade era pequena e específica: uma home, um blog com categorias e pagi
 | Entrada | Saída |
 |---|---|
 | `content/home.md`, `content/curriculo.yml` | `index.html`: apresentação, ciclo do papel à produção, os 3 últimos projetos e artigos do blog, stack, currículo e canais sociais |
-| `content/blog/*.md` | `blog/index.html` (cards paginados), uma página por artigo e uma por categoria |
+| `content/portfolio/<projeto>/*.md` | `portfolio/index.html` e páginas de documentação por projeto |
 | `content/portfolio/<projeto>/index.md` + `*.md` | `portfolio/index.html` (cards paginados) e, por projeto, uma **visão geral** e uma página por documento, com barra lateral própria |
 | `content/portfolio/*.md` (arquivo solto) | Uma página de projeto simples, sem documentação em várias páginas |
 | `content/roadmap.md` | `portfolio/roadmap.html`: projetos planejados |

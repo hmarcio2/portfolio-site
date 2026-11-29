@@ -38,7 +38,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 ROOT = Path(__file__).resolve().parent
 OVERVIEW_LABEL = "Visão geral"
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
-SECTIONS = ("blog", "portfolio")
+SECTIONS = ("portfolio",)
 REQUIRED = ("title", "date", "category", "summary")
 _FRONT = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?", re.DOTALL)
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -297,7 +297,7 @@ class Builder:
         total_doc_pages = sum(e.pages for e in self.entries["portfolio"])
         self.render("home.html", "index.html", section="home", title=self.cfg["name"],
                     description=self.cfg.get("description", ""), about=self.md(about_text, ""), cv=cv,
-                    latest_projects=self.entries["portfolio"][:3], latest_posts=self.entries["blog"][:3],
+                    latest_projects=self.entries["portfolio"][:3],
                     counts={s: len(self.entries[s]) for s in SECTIONS},
                     total_doc_pages=total_doc_pages)
 

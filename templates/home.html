@@ -18,9 +18,17 @@
           <span>Explorar Portfólio</span>
           <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
         </a>
-        <a class="btn glass" href="{{ root }}blog/index.html">
-          <span>Ler o Blog</span>
-        </a>
+        {% if site.blog_external %}
+          {% if site.blog_external.url %}
+          <a class="btn glass" href="{{ site.blog_external.url }}" target="_blank" rel="noopener noreferrer">
+            <span>Acessar {{ site.blog_external.label or "Blog" }} ↗</span>
+          </a>
+          {% else %}
+          <button type="button" class="btn glass is-soon" disabled title="Site dedicado do blog em construção">
+            <span>{{ site.blog_external.label or "Blog" }} · {{ site.blog_external.soon_text or "Em breve" }}</span>
+          </button>
+          {% endif %}
+        {% endif %}
       </div>
 
       <dl class="hero-metrics" aria-label="Indicadores de engenharia">
@@ -166,25 +174,7 @@
   </div>
 </section>
 
-<!-- ================= 4. BLOG & NOTAS DE ESTUDO ================= -->
-<section id="ultimos-artigos" class="band">
-  <div class="section-head" data-reveal>
-    <div>
-      <span class="eyebrow-tag amber">Blog Técnico &amp; Radar</span>
-      <h2>Notícias, notas de estudo e análises reais</h2>
-      <p class="section-sub">Espaço contínuo para compartilhar aprendizados por área, comentar novidades de IA e documentar descobertas de engenharia.</p>
-    </div>
-    <a class="section-link" href="{{ root }}blog/index.html">Todos os artigos ({{ counts.blog }}) →</a>
-  </div>
-
-  <div class="grid blog-grid">
-    {% for e in latest_posts %}
-      {{ m.card(e, root, loop.index0 * 80) }}
-    {% endfor %}
-  </div>
-</section>
-
-<!-- ================= 5. STACK & COMPETÊNCIAS (BENTO) ================= -->
+<!-- ================= 4. STACK & COMPETÊNCIAS (BENTO) ================= -->
 <section id="skills" class="band">
   <div class="section-head" data-reveal>
     <div>
@@ -287,7 +277,7 @@
     <aside class="social-hub" data-reveal data-delay="120" data-spotlight aria-label="Canais e redes sociais">
       <span class="eyebrow-tag amber">Comunidade &amp; Conteúdo</span>
       <h2>Acompanhe meus canais</h2>
-      <p class="muted">Além do portfólio e do blog, estou estruturando novos canais para compartilhar notas de estudo, notícias de IA e bastidores de engenharia.</p>
+      <p class="muted">Além do portfólio, estou estruturando um site dedicado para o blog e novos canais para compartilhar notas de estudo, notícias de IA e bastidores de engenharia.</p>
 
       <div class="social-cards">
         {% for s in site.socials %}

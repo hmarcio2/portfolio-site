@@ -45,6 +45,13 @@
       {% for item in site.nav %}
       <a href="{{ root }}{{ item.url }}"{% if item.section == section %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
+      {% if site.blog_external %}
+        {% if site.blog_external.url %}
+        <a class="nav-external" href="{{ site.blog_external.url }}" target="_blank" rel="noopener noreferrer">{{ site.blog_external.label or "Blog" }} ↗</a>
+        {% else %}
+        <span class="nav-link-soon" title="Blog em site próprio — em breve" aria-disabled="true">{{ site.blog_external.label or "Blog" }} <small>{{ site.blog_external.soon_text or "Em breve" }}</small></span>
+        {% endif %}
+      {% endif %}
     </nav>
 
     <nav class="social" aria-label="Perfis e contato">
@@ -83,6 +90,13 @@
       <a href="{{ root }}{{ item.url }}"{% if item.section == section %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
       <a href="{{ root }}portfolio/roadmap.html">Roadmap</a>
+      {% if site.blog_external %}
+        {% if site.blog_external.url %}
+        <a href="{{ site.blog_external.url }}" target="_blank" rel="noopener noreferrer">{{ site.blog_external.label or "Blog" }} ↗</a>
+        {% else %}
+        <span class="nav-link-soon" aria-disabled="true">{{ site.blog_external.label or "Blog" }} <small>{{ site.blog_external.soon_text or "Em breve" }}</small></span>
+        {% endif %}
+      {% endif %}
     </div>
     <div class="nav-drawer-social">
       <a href="{{ site.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -109,8 +123,10 @@
       <div class="footer-links">
         <a href="{{ root }}index.html">Home</a>
         <a href="{{ root }}portfolio/index.html">Portfólio</a>
-        <a href="{{ root }}blog/index.html">Blog</a>
         <a href="{{ root }}portfolio/roadmap.html">Roadmap</a>
+        {% if site.blog_external and site.blog_external.url %}
+        <a href="{{ site.blog_external.url }}" target="_blank" rel="noopener noreferrer">{{ site.blog_external.label or "Blog" }} ↗</a>
+        {% endif %}
       </div>
       <div class="footer-links footer-external">
         <a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>

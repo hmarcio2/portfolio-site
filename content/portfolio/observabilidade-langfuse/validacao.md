@@ -42,7 +42,7 @@ Com a imagem nova, o serviço respondia na porta publicada, mas o Docker o marca
 - **Causa:** o Next.js escuta no endereço do `HOSTNAME` do container, que o Docker define como o id do container; então ele só atendia no IP da rede, não no loopback. A imagem antiga não tinha esse comportamento.
 - **Correção:** `HOSTNAME: 0.0.0.0` no `langfuse-web`, mais um teste que trava a configuração.
 
-O relato completo, com o raciocínio, está no estudo [Langfuse: o servidor precisa ser tão novo quanto o SDK](@root/blog/langfuse-sdk-e-servidor.html).
+O relato completo, com o raciocínio, está registrado no estudo *Langfuse: o servidor precisa ser tão novo quanto o SDK* (em breve no blog dedicado).
 
 ## Uma observação sobre a API de leitura
 

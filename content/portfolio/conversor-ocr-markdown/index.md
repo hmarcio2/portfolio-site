@@ -44,7 +44,7 @@ Enviar um PDF escaneado ou uma foto de documento e receber um `.md` estruturado 
 - O **Gemini quase não sofre** com a degradação (96,7% na página limpa e 92,6% na foto ruim); o **Tesseract cai de 90,4% para 0,4%** e falha em silêncio em fotos ruins — o que motivou o detector de leitura fraca do pipeline adaptativo.
 - **Pré-processar nem sempre ajuda:** salva o Tesseract no pior caso e o piora no escaneamento comum — por isso no pipeline ele só roda quando a primeira leitura falha.
 
-Os números, as ressalvas e como repetir estão em [Benchmark e resultados](@root/portfolio/conversor-ocr-markdown/benchmark.html). Veja também [Métricas](@root/portfolio/conversor-ocr-markdown/metricas.html) e o estudo [O que a métrica de OCR esconde](@root/blog/ocr-metricas-e-ordem-de-leitura.html).
+Os números, as ressalvas e como repetir estão em [Benchmark e resultados](@root/portfolio/conversor-ocr-markdown/benchmark.html). Veja também [Métricas](@root/portfolio/conversor-ocr-markdown/metricas.html) e o estudo *O que a métrica de OCR esconde* (em breve no blog dedicado).
 
 ## Tecnologias
 

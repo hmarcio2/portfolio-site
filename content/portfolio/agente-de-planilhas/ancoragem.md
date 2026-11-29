@@ -6,7 +6,7 @@ summary: Como o app confere se os números grandes da resposta vieram de uma con
 
 ## O problema
 
-Um modelo pequeno às vezes **completa a resposta com um número plausível, sem ter consultado nada**. Medido com o Gemini Flash-Lite: numa pergunta sem resposta possível ("qual foi o lucro?", numa planilha sem coluna de custo), o modelo negou corretamente, mas **ofereceu uma "receita total de R$ 96.069,57" sem rodar SQL**. O valor real da receita era R$ 128.158,70. Veja o relato completo no estudo [O agente de SQL inventou um número](@root/blog/agente-sql-ancoragem-de-numeros.html).
+Um modelo pequeno às vezes **completa a resposta com um número plausível, sem ter consultado nada**. Medido com o Gemini Flash-Lite: numa pergunta sem resposta possível ("qual foi o lucro?", numa planilha sem coluna de custo), o modelo negou corretamente, mas **ofereceu uma "receita total de R$ 96.069,57" sem rodar SQL**. O valor real da receita era R$ 128.158,70. O relato completo faz parte do estudo *O agente de SQL inventou um número* (em breve no blog dedicado).
 
 Pedir "não invente números" no prompt reduz a chance, mas não dá garantia. A defesa tem de ser **mecânica**: conferir a resposta depois de escrita.
 

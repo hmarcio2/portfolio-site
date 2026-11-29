@@ -58,7 +58,7 @@ flowchart LR
 | Camadas de defesa do SQL | 4, independentes, cada uma com teste de fuga | [Segurança do SQL](@root/portfolio/agente-de-planilhas/seguranca-do-sql.html) |
 | Memória do container em repouso | 170 MiB (teto de 1 GiB) | [Operação](@root/portfolio/agente-de-planilhas/operacao.html) |
 
-As amostras são pequenas e a planilha é sintética; as ressalvas estão em [Avaliação](@root/portfolio/agente-de-planilhas/avaliacao.html). O caso do número inventado virou um estudo: [O agente de SQL inventou um número](@root/blog/agente-sql-ancoragem-de-numeros.html).
+As amostras são pequenas e a planilha é sintética; as ressalvas estão em [Avaliação](@root/portfolio/agente-de-planilhas/avaliacao.html). O caso do número inventado foi documentado no estudo *O agente de SQL inventou um número* (em breve no blog dedicado).
 
 ## Tecnologias
 

@@ -2358,6 +2358,38 @@ main, .footer-inner {
 }
 .site-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
+.nav-link-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: default;
+  user-select: none;
+}
+.nav-link-soon small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.btn.is-soon {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+.btn.is-soon:hover {
+  transform: none;
+}
+
 /* ================= REDUCED MOTION ACCESSIBILITY ================= */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

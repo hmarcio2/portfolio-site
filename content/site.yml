@@ -1,19 +1,24 @@
-# Configuração do site. O conteúdo (textos) fica em content/home.md, content/curriculo.yml, content/blog/ e content/portfolio/.
+# Configuração do site. O conteúdo (textos) fica em content/home.md, content/curriculo.yml e content/portfolio/.
 name: Heriberto Márcio da Silva Júnior
 short_name: Heriberto Márcio
 initials: HM
 role_short: Engenheiro de IA · Dados · Software
 location: João Pessoa, PB · Remoto
 email: heribertomarcio@gmail.com
-description: "Portfólio e blog técnico de Heriberto Márcio, Engenheiro de IA: soluções planejadas do papel até a produção com agentes, RAG, observabilidade, dados e infraestrutura."
+description: "Portfólio de Heriberto Márcio, Engenheiro de IA: soluções planejadas do papel até a produção com agentes, RAG, observabilidade, dados e infraestrutura."
 linkedin: https://www.linkedin.com/in/heribertomarcio/
 github: https://github.com/hmarcio2
 footer_note: "Projetos concebidos do papel à produção com arquitetura documentada, testes automatizados e containers Docker prontos para deploy."
 
+# Botão de redirecionamento para o blog externo (preencha 'url' com https://... quando o site do blog estiver no ar)
+blog_external:
+  label: Blog
+  url: ""
+  soon_text: "Em breve"
+
 nav:
   - {label: Home, url: index.html, section: home}
   - {label: Portfólio, url: portfolio/index.html, section: portfolio}
-  - {label: Blog, url: blog/index.html, section: blog}
 
 # Canais sociais e criador de conteúdo (altere status para 'active' e preencha 'url' ao criar novas contas)
 socials:
@@ -29,21 +34,16 @@ images:
   workspace: assets/images/workspace-lab.jpg
 
 section_titles:
-  blog: Blog
   portfolio: Portfólio
 section_intro:
-  blog: "Notícias comentadas do mercado de IA e notas de estudo organizadas por área: conceitos, papers, livros e análises reais dos projetos."
   portfolio: "Vitrine de projetos pessoais planejados do papel até a produção: problema, arquitetura, testes, observabilidade e deploy em servidor próprio."
 side_all:
-  blog: Todos os artigos
   portfolio: Todos os projetos
 noun:
-  blog: [artigo, artigos]
   portfolio: [projeto, projetos]
 
 # cards por página nas listagens (do mais recente ao mais antigo)
 page_size:
-  blog: 6
   portfolio: 6
 
 status_labels:
@@ -62,12 +62,6 @@ lifecycle_stages:
 
 # Categorias (a ordem aqui é a da barra lateral). Categoria sem textos não aparece na sidebar.
 categories:
-  blog:
-    - {slug: noticias, name: Notícias & Radar}
-    - {slug: analises, name: Análises de Projetos}
-    - {slug: conceitos, name: Conceitos & Arquitetura}
-    - {slug: papers, name: Papers}
-    - {slug: livros, name: Livros}
   portfolio:
     - {slug: agentes-rag, name: Agentes e RAG}
     - {slug: documentos, name: Documentos e OCR}

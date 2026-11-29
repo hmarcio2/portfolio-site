@@ -20,7 +20,7 @@ def site(tmp_path):
     content.mkdir()
     for name in ("site.yml", "home.md", "curriculo.yml", "roadmap.md"):
         shutil.copy(ROOT / "content" / name, content / name)
-    for section in ("blog", "portfolio"):
+    for section in ("portfolio",):
         (content / section).mkdir()
     return tmp_path
 
@@ -115,12 +115,6 @@ def test_file_and_folder_with_the_same_name_conflict(site):
     (site / "content" / "portfolio" / "duplo.md").write_text(
         "---\ntitle: D\ndate: 2026-01-01\ncategory: agentes-rag\nsummary: s\n---\ncorpo", encoding="utf-8")
     with pytest.raises(build.BuildError, match="nome repetido"):
-        run(site)
-
-
-def test_folders_are_not_allowed_in_the_blog_section(site):
-    (site / "content" / "blog" / "pasta").mkdir()
-    with pytest.raises(build.BuildError, match="só existem no portfólio"):
         run(site)
 
 

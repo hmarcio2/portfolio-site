@@ -58,7 +58,7 @@ flowchart TD
 | Peso ideal do BM25 | **Depende do embedder**: 0 para o Google, 1 para o `nomic-embed-text` | [Busca híbrida](@root/portfolio/recomendador-de-filmes/busca.html) |
 | Memória em Docker | 217 MiB (321 MiB com 5000 filmes) para um teto de 768 | [Operação](@root/portfolio/recomendador-de-filmes/operacao.html) |
 
-A busca por descrição **no catálogo grande não foi medida** (não há gabarito para 5000 filmes), e os números do catálogo pequeno vêm de consultas que eu escrevi conhecendo as sinopses. Veja os limites em [Limites e próximos passos](@root/portfolio/recomendador-de-filmes/limites-e-roadmap.html) e o estudo [Busca híbrida: o peso do BM25 depende do embedder](@root/blog/busca-hibrida-peso-do-bm25.html).
+A busca por descrição **no catálogo grande não foi medida** (não há gabarito para 5000 filmes), e os números do catálogo pequeno vêm de consultas que eu escrevi conhecendo as sinopses. Veja os limites em [Limites e próximos passos](@root/portfolio/recomendador-de-filmes/limites-e-roadmap.html) e o estudo *Busca híbrida: o peso do BM25 depende do embedder* (em breve no blog dedicado).
 
 ## Tecnologias
 
