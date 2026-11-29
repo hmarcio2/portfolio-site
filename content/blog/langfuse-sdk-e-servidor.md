@@ -1,7 +1,7 @@
 ---
 title: "Langfuse: o servidor precisa ser tão novo quanto o SDK"
-date: 2026-11-01
-seq: 7
+date: 2026-10-30
+seq: 5
 category: analises
 summary: Ao subir o Langfuse de verdade, os traces chegaram mas as notas não, e o healthcheck nunca ficava saudável. As duas causas, como achei e o que mudei.
 tags: [Langfuse, Docker, observabilidade, depuração]

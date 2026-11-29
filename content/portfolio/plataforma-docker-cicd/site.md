@@ -14,8 +14,8 @@ A necessidade era pequena e específica: uma home, um blog com categorias e pagi
 
 | Entrada | Saída |
 |---|---|
-| `content/home.md`, `content/curriculo.yml` | `index.html`: quem sou, o resumo do currículo, e os 3 últimos projetos e estudos (preenchidos sozinhos) |
-| `content/estudos/*.md` | `estudos/index.html` (cards paginados), uma página por estudo e uma por categoria |
+| `content/home.md`, `content/curriculo.yml` | `index.html`: apresentação, ciclo do papel à produção, os 3 últimos projetos e artigos do blog, stack, currículo e canais sociais |
+| `content/blog/*.md` | `blog/index.html` (cards paginados), uma página por artigo e uma por categoria |
 | `content/portfolio/<projeto>/index.md` + `*.md` | `portfolio/index.html` (cards paginados) e, por projeto, uma **visão geral** e uma página por documento, com barra lateral própria |
 | `content/portfolio/*.md` (arquivo solto) | Uma página de projeto simples, sem documentação em várias páginas |
 | `content/roadmap.md` | `portfolio/roadmap.html`: projetos planejados |
@@ -44,7 +44,7 @@ Cada `.md` começa com um cabeçalho YAML (`title`, `date`, `category`, `summary
 - **LinkedIn e GitHub** aparecem no cabeçalho de **toda** página, e todas têm a navbar e o chat.
 - **Links para repositórios** só apontam para repositórios que existem (uma lista fixa), e toda página de projeto tem o botão "Código no GitHub".
 - Ordenação (inclusive o desempate por `seq`), paginação com os links anterior e próximo, páginas por categoria, categorias vazias escondidas, sidebar com a categoria aberta, anterior e próximo entre textos, os últimos 3 na home, rascunhos e `_`, escape de HTML nos títulos.
-- Projetos em pasta: visão geral e uma página por documento, ordem das páginas e da barra lateral, migalha de pão, anterior e próximo, links com a raiz mais funda, sumário, e os erros claros (sem `index.md`, sem `title`, `order` inválido, arquivo e pasta com o mesmo nome, pasta em `estudos`).
+- Projetos em pasta: visão geral e uma página por documento, ordem das páginas e da barra lateral, migalha de pão, anterior e próximo, links com a raiz mais funda, sumário, e os erros claros (sem `index.md`, sem `title`, `order` inválido, arquivo e pasta com o mesmo nome, pasta em `blog`).
 
 ## Do código ao ar
 

@@ -6,7 +6,7 @@ summary: O prompt, as três ferramentas, o loop ReAct e o que o modelo enxerga a
 
 ## O loop
 
-O agente é o loop de *tool use* do `portfolio-core` (`run_tool_loop`), no padrão ReAct (veja o [resumo do paper](@root/estudos/paper-react.html)): o modelo recebe o prompt e as definições das ferramentas, pede uma delas, o app a executa e devolve o resultado, e o modelo decide se consulta de novo ou responde. O teto é de **8 passos** e cada passo pode gerar até **4000 tokens** (`PORTFOLIO_SHEETS_MAX_TOKENS`). Ferramentas independentes pedidas no mesmo passo são todas executadas antes do próximo passo.
+O agente é o loop de *tool use* do `portfolio-core` (`run_tool_loop`), no padrão ReAct (veja o [resumo do paper](@root/blog/paper-react.html)): o modelo recebe o prompt e as definições das ferramentas, pede uma delas, o app a executa e devolve o resultado, e o modelo decide se consulta de novo ou responde. O teto é de **8 passos** e cada passo pode gerar até **4000 tokens** (`PORTFOLIO_SHEETS_MAX_TOKENS`). Ferramentas independentes pedidas no mesmo passo são todas executadas antes do próximo passo.
 
 Os erros voltam ao modelo como observação com `is_error`: um SQL com coluna errada devolve a mensagem do DuckDB (cortada em 500 caracteres), e o modelo normalmente se corrige na chamada seguinte (testado com um provedor roteirizado que erra e depois acerta).
 

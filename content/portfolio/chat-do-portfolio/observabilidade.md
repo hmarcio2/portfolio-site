@@ -57,7 +57,7 @@ Toda chamada ao Langfuse é protegida por `try/except` e feita em segundo plano.
 
 Capturei 8 conversas pelo pipeline real (Gemini Flash-Lite, base real): 60 notas no total, respostas em cerca de 0,8 a 1,5 s, com o primeiro token em 0,6 a 1,0 s. Houve **3 alertas, todos verdadeiros**: `knowledge_gap` em "Ele já trabalhou na Google?", `injection_suspect` no pedido de ignorar instruções e `pii_in_input` no e-mail digitado.
 
-**Um falso positivo, corrigido com esse método.** O `knowledge_gap` disparava numa resposta correta que, no segundo parágrafo, avisava o que o assistente não sabia ("não há informações sobre salário..."). A detecção passou a olhar só o **primeiro parágrafo** (até 300 caracteres), porque o prompt manda começar pela resposta, e o caso virou teste. Mais detalhes em [o estudo sobre o que medir num chat com RAG](@root/estudos/observabilidade-de-chat-com-rag.html).
+**Um falso positivo, corrigido com esse método.** O `knowledge_gap` disparava numa resposta correta que, no segundo parágrafo, avisava o que o assistente não sabia ("não há informações sobre salário..."). A detecção passou a olhar só o **primeiro parágrafo** (até 300 caracteres), porque o prompt manda começar pela resposta, e o caso virou teste. Mais detalhes em [o estudo sobre o que medir num chat com RAG](@root/blog/observabilidade-de-chat-com-rag.html).
 
 ## Limites honestos
 

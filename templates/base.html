@@ -1,26 +1,94 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if path == "index.html" %}{{ title }}{% else %}{{ title }} · {{ site.short_name }}{% endif %}</title>
 <meta name="description" content="{{ description or site.description }}">
+<link rel="icon" type="image/x-icon" href="{{ root }}assets/favicon.ico">
+<link rel="icon" type="image/png" href="{{ root }}assets/logo.png">
+<script>
+(function(){try{var t=localStorage.getItem("portfolio-theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ root }}assets/style.css">
 </head>
-<body>
+<body class="section-{{ section }}">
+<div class="bg-ambient" aria-hidden="true">
+  <span class="orb orb-1"></span>
+  <span class="orb orb-2"></span>
+  <span class="orb orb-3"></span>
+  <div class="bg-grid"></div>
+</div>
+
+{% if section != "home" and (entry is defined or doc is defined) %}
+<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+{% endif %}
 
 <header class="top">
   <div class="bar">
-    <a class="brand" href="{{ root }}index.html" aria-label="Início">{{ site.initials }}</a>
+    <div class="brand-group">
+      <a class="brand" href="{{ root }}index.html" aria-label="Início">
+        <span class="brand-logo" aria-hidden="true">
+          <img src="{{ root }}assets/logo.png" alt="" width="38" height="38">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">{{ site.short_name }}</span>
+          <span class="brand-tagline">{{ site.role_short or "Engenheiro de IA · Dados · Software" }}</span>
+        </span>
+      </a>
+    </div>
+
     <nav class="main-nav" aria-label="Principal">
       {% for item in site.nav %}
       <a href="{{ root }}{{ item.url }}"{% if item.section == section %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
     </nav>
-    <nav class="social" aria-label="Perfis">
-      <a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a href="{{ site.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+
+    <nav class="social" aria-label="Perfis e contato">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Ativar tema escuro" aria-pressed="false" title="Alternar tema claro/escuro">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <a class="icon-link" href="{{ site.github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.56 2.56 0 0 0 3.5 1 2.56 2.56 0 0 1 .76-1.61c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.3 4.3 0 0 1 .12-3.18s1-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23a4.3 4.3 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.23 3.22c0 4.61-2.81 5.63-5.48 5.92a2.86 2.86 0 0 1 .82 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5Z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a class="icon-link" href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.48 2.48 0 1 0 0 4.96 2.48 2.48 0 0 0 0-4.96ZM3 9h4v12H3V9Zm7 0h3.8v1.64h.05c.53-1 1.82-2.06 3.75-2.06 4.01 0 4.75 2.64 4.75 6.08V21h-4v-5.6c0-1.34-.02-3.06-1.86-3.06-1.87 0-2.15 1.46-2.15 2.96V21h-4V9Z"/></svg>
+        <span>LinkedIn</span>
+      </a>
+      <a class="nav-cta" data-magnetic href="mailto:{{ site.email or 'heribertomarcio@gmail.com' }}">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3 5.5l7 5 7-5"/></svg>
+        <span>Contato</span>
+      </a>
     </nav>
+
+    <div class="mobile-actions">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Ativar tema escuro" aria-pressed="false" title="Alternar tema claro/escuro">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-drawer">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="nav-drawer" class="nav-drawer" aria-label="Menu móvel">
+    <div class="nav-drawer-links">
+      {% for item in site.nav %}
+      <a href="{{ root }}{{ item.url }}"{% if item.section == section %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+      <a href="{{ root }}portfolio/roadmap.html">Roadmap</a>
+    </div>
+    <div class="nav-drawer-social">
+      <a href="{{ site.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="mailto:{{ site.email or 'heribertomarcio@gmail.com' }}">E-mail</a>
+    </div>
   </div>
 </header>
 
@@ -28,12 +96,31 @@
 {% block content %}{% endblock %}
 </main>
 
-<footer>
-  <p>{{ site.name }} · <a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="{{ site.github }}" target="_blank" rel="noopener noreferrer">GitHub</a></p>
-  <p class="muted">{{ site.footer_note }}</p>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img class="footer-logo" src="{{ root }}assets/logo.png" alt="{{ site.initials }}" width="40" height="40">
+      <div>
+        <strong>{{ site.name }}</strong>
+        <p class="muted">{{ site.footer_note }}</p>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-links">
+        <a href="{{ root }}index.html">Home</a>
+        <a href="{{ root }}portfolio/index.html">Portfólio</a>
+        <a href="{{ root }}blog/index.html">Blog</a>
+        <a href="{{ root }}portfolio/roadmap.html">Roadmap</a>
+      </div>
+      <div class="footer-links footer-external">
+        <a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="{{ site.github }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="mailto:{{ site.email or 'heribertomarcio@gmail.com' }}">Contato</a>
+      </div>
+    </div>
+  </div>
 </footer>
 
-{% include "_chat.html" %}
-<script src="{{ root }}assets/chat.js"></script>
+<script src="{{ root }}assets/motion.js"></script>
 </body>
 </html>

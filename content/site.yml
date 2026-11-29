@@ -1,49 +1,75 @@
-# Configuração do site. O conteúdo (textos) fica em content/home.md, content/curriculo.yml, content/estudos/ e content/portfolio/.
+# Configuração do site. O conteúdo (textos) fica em content/home.md, content/curriculo.yml, content/blog/ e content/portfolio/.
 name: Heriberto Márcio da Silva Júnior
 short_name: Heriberto Márcio
 initials: HM
-description: "Portfólio e estudos de Heriberto Márcio, engenheiro de IA: agentes, RAG, observabilidade e engenharia de dados."
+role_short: Engenheiro de IA · Dados · Software
+location: João Pessoa, PB · Remoto
+email: heribertomarcio@gmail.com
+description: "Portfólio e blog técnico de Heriberto Márcio, Engenheiro de IA: soluções planejadas do papel até a produção com agentes, RAG, observabilidade, dados e infraestrutura."
 linkedin: https://www.linkedin.com/in/heribertomarcio/
 github: https://github.com/hmarcio2
-footer_note: "As demos usam um LLM por API e têm limite diário de uso. Arquivos enviados são apagados automaticamente."
+footer_note: "Projetos concebidos do papel à produção com arquitetura documentada, testes automatizados e containers Docker prontos para deploy."
 
 nav:
   - {label: Home, url: index.html, section: home}
-  - {label: Estudos, url: estudos/index.html, section: estudos}
   - {label: Portfólio, url: portfolio/index.html, section: portfolio}
+  - {label: Blog, url: blog/index.html, section: blog}
+
+# Canais sociais e criador de conteúdo (altere status para 'active' e preencha 'url' ao criar novas contas)
+socials:
+  - {id: linkedin, label: LinkedIn, handle: "/in/heribertomarcio", url: "https://www.linkedin.com/in/heribertomarcio/", status: active, desc: "Artigos técnicos, arquitetura de IA e trajetória profissional."}
+  - {id: github, label: GitHub, handle: "@hmarcio2", url: "https://github.com/hmarcio2", status: active, desc: "Código aberto, testes automatizados, Docker e CI/CD de cada projeto."}
+  - {id: youtube, label: YouTube, handle: "Em breve", url: "", status: soon, desc: "Walkthroughs de arquitetura, demos em servidor e bastidores de engenharia."}
+  - {id: x, label: "X / Twitter", handle: "Em breve", url: "", status: soon, desc: "Radar de notícias em IA, resumos rápidos de papers e aprendizados diários."}
+  - {id: instagram, label: Instagram, handle: "Em breve", url: "", status: soon, desc: "Guias visuais, notas de estudo e dia a dia construindo sistemas inteligentes."}
+
+# Imagens editoriais (troque os arquivos em assets/images/ por fotos pessoais quando quiser)
+images:
+  hero_portrait: assets/images/hero-profile.jpg
+  workspace: assets/images/workspace-lab.jpg
 
 section_titles:
-  estudos: Estudos
+  blog: Blog
   portfolio: Portfólio
 section_intro:
-  estudos: "Anotações de estudo em tecnologia: conceitos, resumos de papers e de livros e análises feitas durante os projetos do portfólio."
-  portfolio: "Projetos de engenharia de IA. Cada um tem uma página com a documentação detalhada: arquitetura, decisões, medições e limites."
+  blog: "Notícias comentadas do mercado de IA e notas de estudo organizadas por área: conceitos, papers, livros e análises reais dos projetos."
+  portfolio: "Vitrine de projetos pessoais planejados do papel até a produção: problema, arquitetura, testes, observabilidade e deploy em servidor próprio."
 side_all:
-  estudos: Todos os estudos
+  blog: Todos os artigos
   portfolio: Todos os projetos
 noun:
-  estudos: [estudo, estudos]
+  blog: [artigo, artigos]
   portfolio: [projeto, projetos]
 
 # cards por página nas listagens (do mais recente ao mais antigo)
 page_size:
-  estudos: 6
+  blog: 6
   portfolio: 6
 
 status_labels:
   planejado: Planejado
   em-construcao: Em construção
-  local: Funcional localmente
-  no-ar: No ar
+  local: Pronto p/ servidor
+  no-ar: Em produção
 
-# Categorias (a ordem aqui é a da barra lateral). Categoria sem textos não aparece.
+# Fases do ciclo de engenharia (Do Papel à Produção)
+lifecycle_stages:
+  - {key: concepcao, num: "01", short: "Papel & Escopo", title: "Problema & Especificação", desc: "Requisitos claros, restrições de segurança e LGPD e metas mensuráveis antes de escrever a primeira linha."}
+  - {key: arquitetura, num: "02", short: "Arquitetura", title: "Desenho & Trade-offs", desc: "Diagramas, benchmarks comparativos e decisões fundamentadas por medição — nunca por hype."}
+  - {key: engenharia, num: "03", short: "Código & Testes", title: "Engenharia & Guardrails", desc: "APIs FastAPI, streaming SSE, defesas determinísticas e centenas de testes automatizados."}
+  - {key: observabilidade, num: "04", short: "Eval & Docker", title: "Observabilidade & Container", desc: "Avaliação quantitativa (nDCG, chrF, F1), tracing no Langfuse e containers endurecidos."}
+  - {key: producao, num: "05", short: "Servidor Live", title: "Deploy em Servidor Próprio", desc: "CI/CD, proxy reverso Caddy com HTTPS automático, subdomínio dedicado e controle de custo."}
+
+# Categorias (a ordem aqui é a da barra lateral). Categoria sem textos não aparece na sidebar.
 categories:
-  estudos:
-    - {slug: conceitos, name: Conceitos}
+  blog:
+    - {slug: noticias, name: Notícias & Radar}
+    - {slug: analises, name: Análises de Projetos}
+    - {slug: conceitos, name: Conceitos & Arquitetura}
     - {slug: papers, name: Papers}
     - {slug: livros, name: Livros}
-    - {slug: analises, name: Análises de projetos}
   portfolio:
     - {slug: agentes-rag, name: Agentes e RAG}
+    - {slug: documentos, name: Documentos e OCR}
     - {slug: observabilidade, name: Observabilidade}
-    - {slug: plataforma, name: Plataforma e infraestrutura}
+    - {slug: plataforma, name: Plataforma e Infraestrutura}

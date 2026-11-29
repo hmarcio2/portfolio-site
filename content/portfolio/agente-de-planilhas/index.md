@@ -1,9 +1,15 @@
 ---
 title: Agente analista de planilhas
-date: 2026-11-01
-seq: 3
+date: 2026-11-09
+seq: 5
 category: agentes-rag
 status: local
+stage: 4
+kind: Aplicação
+image: assets/images/proj-planilhas.jpg
+highlight_metric: "23/24 acertos · 97 testes"
+target_host: "planilhas.seudominio.com"
+infra: "FastAPI · DuckDB · Docker (170 MiB)"
 repo: https://github.com/hmarcio2/portfolio-planilhas
 summary: Envie um CSV ou XLSX, pergunte em linguagem natural e receba respostas calculadas com SQL travado, gráficos e checagem de ancoragem dos números.
 tags: [DuckDB, Parquet, agente ReAct, SQL seguro, avaliação]
@@ -17,13 +23,23 @@ Você envia uma planilha (`.csv` ou `.xlsx`), faz perguntas em linguagem natural
 
 ## Como funciona
 
-```
-upload ─► validação ─► pandas ─► Parquet ─► DuckDB (em memória, TRAVADO) ◄─ run_sql
-                                                      ▲                       ▲
-                                     agente ReAct (LLM + tools)  ────────────┘
-                                         │  describe_table · run_sql · make_chart
-                                         ▼
-                           SSE: delta · tool · chart · warning · done  ─► interface (Chart.js)
+```mermaid
+flowchart LR
+    U["Upload CSV / XLSX"]:::input --> V["Validação & Limites"]:::guard
+    V --> P["Pandas → Parquet"]:::data
+    P --> D[("DuckDB em memória\n(TRAVADO)")]:::db
+    A["Agente ReAct\n(LLM + Tools)"]:::ai -->|"describe_table · run_sql"| D
+    D -->|"Resultados verificados"| A
+    A -->|"make_chart + ancoragem"| S["SSE: delta · tool · chart · warning"]:::edge
+    S --> UI["Interface Web + Chart.js"]:::client
+
+    classDef input fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef guard fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#881337
+    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
+    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+    classDef ai fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef edge fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef client fill:#cffafe,stroke:#0891b2,stroke-width:2px,color:#164e63
 ```
 
 ## Estado
@@ -42,7 +58,7 @@ upload ─► validação ─► pandas ─► Parquet ─► DuckDB (em memóri
 | Camadas de defesa do SQL | 4, independentes, cada uma com teste de fuga | [Segurança do SQL](@root/portfolio/agente-de-planilhas/seguranca-do-sql.html) |
 | Memória do container em repouso | 170 MiB (teto de 1 GiB) | [Operação](@root/portfolio/agente-de-planilhas/operacao.html) |
 
-As amostras são pequenas e a planilha é sintética; as ressalvas estão em [Avaliação](@root/portfolio/agente-de-planilhas/avaliacao.html). O caso do número inventado virou um estudo: [O agente de SQL inventou um número](@root/estudos/agente-sql-ancoragem-de-numeros.html).
+As amostras são pequenas e a planilha é sintética; as ressalvas estão em [Avaliação](@root/portfolio/agente-de-planilhas/avaliacao.html). O caso do número inventado virou um estudo: [O agente de SQL inventou um número](@root/blog/agente-sql-ancoragem-de-numeros.html).
 
 ## Tecnologias
 

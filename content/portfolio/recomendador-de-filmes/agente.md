@@ -6,7 +6,7 @@ summary: O prompt, as duas ferramentas de busca, a tradução da consulta e as p
 
 ## O loop
 
-O agente é o loop genérico de *tool use* do `portfolio-core` (`run_tool_loop`): o modelo recebe o prompt e as definições das ferramentas, pede uma ferramenta, o app a executa e devolve o resultado como observação, e o modelo decide o próximo passo ou escreve a resposta. O teto é de **8 passos**. Erros de uma ferramenta voltam ao modelo como observação (`is_error`), para ele se corrigir. É o padrão ReAct na forma moderna (veja o [resumo do paper](@root/estudos/paper-react.html)).
+O agente é o loop genérico de *tool use* do `portfolio-core` (`run_tool_loop`): o modelo recebe o prompt e as definições das ferramentas, pede uma ferramenta, o app a executa e devolve o resultado como observação, e o modelo decide o próximo passo ou escreve a resposta. O teto é de **8 passos**. Erros de uma ferramenta voltam ao modelo como observação (`is_error`), para ele se corrigir. É o padrão ReAct na forma moderna (veja o [resumo do paper](@root/blog/paper-react.html)).
 
 ## O prompt de sistema
 

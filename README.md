@@ -5,31 +5,32 @@ com Docker e CI/CD independentes. Planejamento completo dos projetos em [PROJETO
 
 | Pasta | Repositório no GitHub | O que é | Estado |
 |---|---|---|---|
-| `.` (raiz: `build.py`, `content/`, `templates/`, `assets/`) | `portfolio-site` | Site estático gerado de Markdown: home, blog de estudos e portfólio documentado, com widget de chat (nginx) | funcional, 19 testes |
-| `_core/` | `portfolio-core` | Biblioteca compartilhada: provedor de LLM (Gemini Flash-Lite por padrão), agente, BM25, limites | funcional, testada |
+| `.` (raiz: `build.py`, `content/`, `templates/`, `assets/`) | `portfolio-site` | Site estático gerado de Markdown: home, blog de estudos e portfólio documentado, com widget de chat (nginx) | funcional, 29 testes |
+| `_core/` | `portfolio-core` | Biblioteca compartilhada: provedor de LLM (Gemini Flash-Lite por padrão), agente, BM25, limites | funcional, 51 testes |
 | `_infra/` | `portfolio-edge` | Caddy (HTTPS) + rede Docker `edge` + passo a passo da VPS | escrito; **não aplicado em VPS** |
-| `_langfuse/` | `portfolio-langfuse` | Langfuse self-hosted em Docker (um para todos os projetos), atrás do Caddy | compose validado; **nunca iniciado** (Docker local com falha) |
+| `_langfuse/` | `portfolio-langfuse` | Langfuse self-hosted em Docker (um para todos os projetos), atrás do Caddy | validado localmente (4.72.0), 24 testes |
 | `00-site-chat/` | `portfolio-chat` | API do chat com RAG (BM25 medido contra embeddings), em PT/EN | funcional, 75 testes; avaliado com Gemini Flash-Lite (16/16 casos) |
 | `01-recomendador-filmes/` | `portfolio-filmes` | Recomendador de filmes (busca híbrida + agente) | funcional, 66 testes (com tracing no Langfuse); catálogos em português (amostra) e inglês (CMU, 5000 filmes); busca por descrição e por filme de exemplo; busca avaliada com 3 embedders; agente testado com Gemini Flash-Lite |
 | `02-agente-planilhas/` | `portfolio-planilhas` | Agente analista de planilhas | funcional, 97 testes (com tracing no Langfuse); avaliado com Gemini Flash-Lite (23/24 numéricas; checagem de números inventados) |
+| `03-conversor-ocr/` | `portfolio-ocr` (a publicar) | Conversor OCR → Markdown: pipeline adaptativo, reconstrução TSV, pós-correção por LLM, API/fila e benchmark | funcional localmente, 87 testes (com tracing no Langfuse e benchmark medido); repositório ainda não publicado |
 
 O usuário do GitHub nos arquivos é `hmarcio2`; se for outro, troque em `requirements-core.txt`, nos `compose.yml` e nos READMEs.
 
-## O site: home, estudos e portfólio
+## O site: home, portfólio e blog
 
 `build.py` lê o conteúdo em Markdown e gera HTML puro em `dist/` (Jinja2 + Markdown + PyYAML, `requirements-build.txt`). O site usa só caminhos relativos, então abre também direto do disco.
 
 | Página | O que mostra |
 |---|---|
-| **Home** (`index.html`) | Quem sou (`content/home.md`), resumo do currículo (`content/curriculo.yml`) e os 3 últimos projetos e estudos, preenchidos sozinhos |
-| **Estudos** (`estudos/`) | Blog: conceitos, papers, livros e análises dos projetos. Barra lateral por categoria, cards paginados do mais recente ao mais antigo, uma página por categoria e por estudo |
-| **Portfólio** (`portfolio/`) | Igual aos estudos, mas cada página é a documentação detalhada de um projeto; `portfolio/roadmap.html` lista os planejados |
+| **Home** (`index.html`) | Apresentação (`content/home.md`), ciclo "Do Papel à Produção", últimos 3 projetos e artigos do blog, stack, resumo do currículo (`content/curriculo.yml`) e hub de canais sociais |
+| **Portfólio** (`portfolio/`) | Vitrine de projetos pessoais com capa, métricas medidas, estágio de maturidade (papel → produção), alvo no servidor e documentação completa em várias páginas; `portfolio/roadmap.html` lista os planejados |
+| **Blog** (`blog/`) | Notícias de IA e notas de estudo por área (`noticias`, `analises`, `conceitos`, `papers`, `livros`), com busca instantânea, filtros por categoria e barra de compartilhamento |
 
-A barra de navegação (Home, Estudos, Portfólio) e os links do **LinkedIn** e do **GitHub** ficam no topo de todas as páginas; o chat também. Textos do site que não são conteúdo (nome, links, categorias, tamanho da página, rótulos) ficam em `content/site.yml`.
+A barra de navegação (Home, Portfólio, Blog) e os links do **LinkedIn** e do **GitHub** ficam no topo de todas as páginas; o chat também. Textos do site que não são conteúdo (nome, links, canais sociais, imagens, categorias, tamanho da página, rótulos) ficam em `content/site.yml`.
 
-### Adicionar um estudo ou um projeto
+### Adicionar um artigo no blog ou um projeto
 
-1. Crie `content/estudos/<slug>.md` ou `content/portfolio/<slug>.md` (o nome do arquivo vira o endereço: minúsculas, números e hífens). Arquivos que começam com `_` são ignorados; `draft: true` esconde o texto.
+1. Crie `content/blog/<slug>.md` (há modelos prontos em `_modelo-noticia.md` e `_modelo-nota-estudo.md`) ou `content/portfolio/<slug>.md` (o nome do arquivo vira o endereço: minúsculas, números e hífens). Arquivos que começam com `_` são ignorados; `draft: true` esconde o texto.
 2. Comece com o cabeçalho YAML e escreva o corpo em Markdown (títulos `##`, tabelas, blocos de código):
 
 ```markdown
@@ -37,15 +38,20 @@ A barra de navegação (Home, Estudos, Portfólio) e os links do **LinkedIn** e 
 title: "Título do texto"
 date: 2026-11-15
 seq: 1                  # opcional: desempata textos do mesmo dia (maior = mais recente)
-category: papers        # estudos: conceitos, papers, livros, analises · portfólio: agentes-rag, observabilidade, plataforma
+category: noticias      # blog: noticias, analises, conceitos, papers, livros · portfólio: agentes-rag, documentos, observabilidade, plataforma
 summary: Uma ou duas frases que aparecem no card.
 tags: [RAG, avaliação]
+image: assets/images/minha-capa.jpg   # opcional: imagem de capa (coloque em assets/images/)
 # só no portfólio:
 status: local           # planejado, em-construcao, local, no-ar
+stage: 4                # 1..5 no ciclo Do Papel à Produção (5 = no ar em servidor próprio)
+highlight_metric: "23/24 corretas · 97 testes"
+target_host: "app.seudominio.com"
+infra: "FastAPI · DuckDB · Docker"
 repo: https://github.com/hmarcio2/portfolio-chat     # só quando o repositório estiver publicado
-demo: https://chat.seudominio.com.br                 # idem
+demo: https://chat.seudominio.com.br                 # quando estiver no ar no servidor
 ---
-Texto em Markdown. Para ligar a outra página: [Chat](@root/portfolio/chat-do-portfolio.html)
+Texto em Markdown. Para ligar a outra página: [Chat](@root/portfolio/chat-do-portfolio/index.html)
 ```
 3. `python build.py` (ou `.\dev.ps1`) e confira. Erro de conteúdo (campo faltando, categoria inexistente, data inválida) para a geração e diz qual arquivo corrigir. A home, as listagens, a paginação, as categorias e a barra lateral se atualizam sozinhas; categoria sem textos não aparece.
 ### Documentar um projeto em várias páginas

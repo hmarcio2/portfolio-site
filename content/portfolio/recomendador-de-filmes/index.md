@@ -1,9 +1,15 @@
 ---
 title: Recomendador de filmes por descrição
-date: 2026-11-01
-seq: 2
+date: 2026-11-02
+seq: 4
 category: agentes-rag
 status: local
+stage: 4
+kind: Aplicação
+image: assets/images/proj-filmes.jpg
+highlight_metric: "nDCG@10 0,996 · 5.000 filmes"
+target_host: "filmes.seudominio.com"
+infra: "FastAPI · Qdrant · Docker (217 MiB)"
 repo: https://github.com/hmarcio2/portfolio-filmes
 summary: Agente que recomenda filmes por descrição livre ou a partir de um filme de exemplo, sobre 5000 filmes em inglês, com busca híbrida (Qdrant + BM25 + RRF) e avaliação da busca.
 tags: [RAG, Qdrant, busca híbrida, embeddings, agente, tool use]
@@ -17,16 +23,24 @@ Por baixo há um agente com duas ferramentas de busca sobre um catálogo de sino
 
 ## Como funciona, em um desenho
 
-```
-pergunta ─► agente (LLM + tool use) ─┬─► search_movies(descrição, filtros)   "um suspense tipo..."
-                                     └─► similar_movies(título, filtros)     "algo como Matrix"
-                                            │
-                  ┌─────────────────────────┴───────────────────────┐
-                  ▼                                                 ▼
-        embedding da consulta ─► Qdrant (vetorial, com filtros)   BM25 (lexical, mesmos filtros)
-                  └──────────────────► Reciprocal Rank Fusion ◄─────┘
-                                            │
-            cartões de filmes (dados do catálogo) ─► interface    +    texto do LLM explicando
+```mermaid
+flowchart TD
+    Q["Pergunta do usuário"]:::input --> AG["Agente (LLM + tool use)"]:::ai
+    AG -->|"um suspense tipo..."| T1["search_movies\n(descrição, filtros)"]:::data
+    AG -->|"algo como Matrix"| T2["similar_movies\n(título, filtros)"]:::data
+    T1 --> VEC["Embedding da consulta → Qdrant\n(vetorial com filtros)"]:::db
+    T1 --> BM["BM25 lexical\n(mesmos filtros)"]:::db
+    T2 --> VEC
+    VEC --> RRF["Reciprocal Rank Fusion"]:::obs
+    BM --> RRF
+    RRF --> OUT["Cartões de filmes (catálogo)\n+ Explicação do LLM na interface"]:::client
+
+    classDef input fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef ai fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
+    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+    classDef obs fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef client fill:#cffafe,stroke:#0891b2,stroke-width:2px,color:#164e63
 ```
 
 ## Estado
@@ -44,7 +58,7 @@ pergunta ─► agente (LLM + tool use) ─┬─► search_movies(descrição, 
 | Peso ideal do BM25 | **Depende do embedder**: 0 para o Google, 1 para o `nomic-embed-text` | [Busca híbrida](@root/portfolio/recomendador-de-filmes/busca.html) |
 | Memória em Docker | 217 MiB (321 MiB com 5000 filmes) para um teto de 768 | [Operação](@root/portfolio/recomendador-de-filmes/operacao.html) |
 
-A busca por descrição **no catálogo grande não foi medida** (não há gabarito para 5000 filmes), e os números do catálogo pequeno vêm de consultas que eu escrevi conhecendo as sinopses. Veja os limites em [Limites e próximos passos](@root/portfolio/recomendador-de-filmes/limites-e-roadmap.html) e o estudo [Busca híbrida: o peso do BM25 depende do embedder](@root/estudos/busca-hibrida-peso-do-bm25.html).
+A busca por descrição **no catálogo grande não foi medida** (não há gabarito para 5000 filmes), e os números do catálogo pequeno vêm de consultas que eu escrevi conhecendo as sinopses. Veja os limites em [Limites e próximos passos](@root/portfolio/recomendador-de-filmes/limites-e-roadmap.html) e o estudo [Busca híbrida: o peso do BM25 depende do embedder](@root/blog/busca-hibrida-peso-do-bm25.html).
 
 ## Tecnologias
 

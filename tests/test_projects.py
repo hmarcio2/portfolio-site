@@ -13,14 +13,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @pytest.fixture
 def site(tmp_path):
-    """Cópia do site real, sem os textos de estudos e projetos, para cada teste controlar o conteúdo."""
+    """Cópia do site real, sem os textos de blog e projetos, para cada teste controlar o conteúdo."""
     for name in ("templates", "assets"):
         shutil.copytree(ROOT / name, tmp_path / name)
     content = tmp_path / "content"
     content.mkdir()
     for name in ("site.yml", "home.md", "curriculo.yml", "roadmap.md"):
         shutil.copy(ROOT / "content" / name, content / name)
-    for section in ("estudos", "portfolio"):
+    for section in ("blog", "portfolio"):
         (content / section).mkdir()
     return tmp_path
 
@@ -118,8 +118,8 @@ def test_file_and_folder_with_the_same_name_conflict(site):
         run(site)
 
 
-def test_folders_are_not_allowed_in_the_studies_section(site):
-    (site / "content" / "estudos" / "pasta").mkdir()
+def test_folders_are_not_allowed_in_the_blog_section(site):
+    (site / "content" / "blog" / "pasta").mkdir()
     with pytest.raises(build.BuildError, match="só existem no portfólio"):
         run(site)
 

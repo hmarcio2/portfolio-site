@@ -6,19 +6,42 @@ summary: Componentes, fluxo de uma pergunta do navegador ao modelo e de volta, e
 
 ## Visão em camadas
 
-```
- navegador (qualquer página do site)
-   └─ widget (assets/chat.js)          Markdown seguro, sessionStorage, feedback
-        │  POST /chat (JSON)  ◄── resposta em SSE
-        ▼
- Caddy (portfolio-edge)  /api/chat/*  ──►  container "chat" (FastAPI, porta 8000)
-                                              ├─ limites: taxa por cliente, teto diário
-                                              ├─ SessionStore (histórico no servidor)
-                                              ├─ KnowledgeBase (BM25 sobre knowledge/*.md)
-                                              ├─ prompt de sistema + trechos recuperados
-                                              ├─ LLMProvider (Gemini / Anthropic / OpenAI / Ollama / echo)
-                                              ├─ guardrails (notas) e tracer (Langfuse)
-                                              └─ /feedback, /health
+```mermaid
+flowchart TD
+    subgraph Client["Navegador (todas as páginas do site)"]
+        W["Widget assets/chat.js\nMarkdown seguro · sessionStorage · feedback"]:::client
+    end
+
+    C["Caddy (portfolio-edge)\n/api/chat/*"]:::edge
+
+    subgraph App["Container chat (FastAPI · porta 8000)"]
+        LIM["Limites: taxa por cliente & teto diário"]:::guard
+        SES["SessionStore\n(histórico no servidor)"]:::data
+        KB["KnowledgeBase\n(BM25 sobre knowledge/*.md)"]:::db
+        PR["Prompt de sistema + trechos"]:::ai
+        LLM["LLMProvider\n(Gemini · Anthropic · OpenAI · Ollama · echo)"]:::ai
+        OBS["Guardrails (7 notas) + Tracer Langfuse"]:::obs
+        EP["Endpoints /feedback · /health"]:::data
+    end
+
+    W -->|"POST /chat (JSON)"| C
+    C -->|"Resposta em SSE"| W
+    C --> LIM
+    LIM --> SES
+    LIM --> KB
+    SES --> PR
+    KB --> PR
+    PR --> LLM
+    LLM --> OBS
+    W -.->|"POST /feedback"| EP
+
+    classDef client fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef edge fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef guard fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#881337
+    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
+    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+    classDef ai fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
+    classDef obs fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
 ```
 
 O chat é um app FastAPI pequeno (um arquivo principal de ~280 linhas) sobre a biblioteca compartilhada [`portfolio-core`](@root/portfolio/plataforma-docker-cicd/biblioteca-core.html), que fornece o provedor de LLM, o BM25, as sessões, os limites, o SSE e o tracer.

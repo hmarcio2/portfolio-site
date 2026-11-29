@@ -3,11 +3,10 @@ title: Roadmap de projetos planejados
 summary: Projetos que ainda não existem; viram páginas do portfólio quando forem feitos.
 ---
 
-Estes projetos estão **planejados e ainda não existem**. Cada um recria, com dados públicos ou sintéticos, uma linha do meu currículo. Quando um for feito, ganha uma página própria no [portfólio](@root/portfolio/index.html), com a documentação detalhada.
+O [conversor OCR para Markdown](@root/portfolio/conversor-ocr-markdown/index.html) **já começou** (o benchmark de motores está pronto; o conversor ainda não). Os projetos abaixo estão **planejados e ainda não existem**. Cada um recria, com dados públicos ou sintéticos, uma linha do meu currículo. Quando um for feito, ganha uma página própria no [portfólio](@root/portfolio/index.html), com a documentação detalhada.
 
 | Projeto | O que é | Linha do currículo que comprova |
 |---|---|---|
-| OCR para Markdown | Pipeline de documentos: imagem ou PDF vira texto estruturado | Extração de dados e NLP |
 | Gerador de apresentações `.pptx` | Agente que planeja slides e gera o arquivo | Agentes com ferramentas |
 | Narrador de RPG em texto | Chatbot interativo com memória de história | Chatbots e estado de conversa |
 | IBGE × SUS | ETL com dados públicos, dashboard e previsão de demanda | Engenharia de dados e segmentação (Opty) |

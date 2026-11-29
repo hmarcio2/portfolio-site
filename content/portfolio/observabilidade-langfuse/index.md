@@ -1,9 +1,15 @@
 ---
 title: Observabilidade com Langfuse (self-hosted)
-date: 2026-11-01
-seq: 4
+date: 2026-10-18
+seq: 2
 category: observabilidade
-status: em-construcao
+status: local
+stage: 4
+kind: Infraestrutura
+image: assets/images/proj-observability.jpg
+highlight_metric: "6 serviços · 8 GiB RAM · 13 notas"
+target_host: "langfuse.seudominio.com"
+infra: "Langfuse 4 · ClickHouse · Postgres · Redis"
 repo: https://github.com/hmarcio2/portfolio-langfuse
 summary: Tracing, notas de guardrails e feedback do visitante nos três apps, mais um Langfuse em Docker com orçamento de 8 GB de memória, já testado localmente.
 tags: [Langfuse, OpenTelemetry, guardrails, Docker, ClickHouse]
@@ -27,12 +33,20 @@ O objetivo é mostrar que sei **instrumentar um agente para observabilidade**, m
 
 ## O que o Langfuse mostra para cada pergunta
 
-```
-Sessão (a conversa) ─► Trace "chat-turn" | "movie-turn" | "sheet-turn"
-                          ├─ retrieval (retriever)           só no chat: a busca e os trechos
-                          ├─ generation (um por passo)        prompt, resposta, tokens, 1º token
-                          ├─ search_movies / run_sql ... (tool)  argumentos, resultado, erro
-                          └─ notas (scores)                   guardrails e feedback do visitante
+```mermaid
+flowchart LR
+    S["Sessão\n(a conversa)"]:::input --> T["Trace\nchat-turn · movie-turn · sheet-turn"]:::obs
+    T --> R["retrieval (retriever)\nBusca e trechos no chat"]:::db
+    T --> G["generation (por passo)\nPrompt · resposta · tokens · 1º token"]:::ai
+    T --> TL["tool (search_movies · run_sql)\nArgumentos · resultado · erro"]:::data
+    T --> SC["notas (scores)\nGuardrails automáticos + feedback"]:::guard
+
+    classDef input fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef obs fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+    classDef ai fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
+    classDef guard fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#881337
 ```
 
 ## Um Langfuse para todos os projetos

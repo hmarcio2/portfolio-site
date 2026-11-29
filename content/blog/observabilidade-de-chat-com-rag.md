@@ -1,6 +1,6 @@
 ---
 title: "O que medir na observabilidade de um chat com RAG"
-date: 2026-11-01
+date: 2026-10-26
 seq: 4
 category: analises
 summary: Traces, notas automáticas e feedback do visitante no chat do portfólio, e o que 8 conversas reais já revelaram, incluindo um falso positivo corrigido.
@@ -39,4 +39,4 @@ O `knowledge_gap` disparava numa resposta correta que, no segundo parágrafo, av
 
 ## O que ainda não está provado
 
-Estas 8 conversas foram exportadas do pipeline real antes de eu ter um servidor; o visualizador estático em `docs/observabilidade/` mostra o que o servidor receberia. Depois subi um Langfuse local e confirmei o envio com um teste de fumaça (3 observações e 8 notas chegaram), o que revelou dois problemas: veja [Langfuse: o servidor precisa ser tão novo quanto o SDK](@root/estudos/langfuse-sdk-e-servidor.html). **Ainda faltam** prints da interface e tráfego real; os painéis não foram montados. Mais em [Langfuse self-hosted](@root/portfolio/observabilidade-langfuse/index.html).
+Estas 8 conversas foram exportadas do pipeline real antes de eu ter um servidor; o visualizador estático em `docs/observabilidade/` mostra o que o servidor receberia. Depois subi um Langfuse local e confirmei o envio com um teste de fumaça (3 observações e 8 notas chegaram), o que revelou dois problemas: veja [Langfuse: o servidor precisa ser tão novo quanto o SDK](@root/blog/langfuse-sdk-e-servidor.html). **Ainda faltam** prints da interface e tráfego real; os painéis não foram montados. Mais em [Langfuse self-hosted](@root/portfolio/observabilidade-langfuse/index.html).

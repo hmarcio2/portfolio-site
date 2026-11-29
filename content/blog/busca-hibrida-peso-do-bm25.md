@@ -1,7 +1,7 @@
 ---
 title: "Busca híbrida: o peso do BM25 depende do embedder"
-date: 2026-11-01
-seq: 2
+date: 2026-11-04
+seq: 6
 category: analises
 summary: Medi vetorial, BM25 e híbrida com três embedders. Com o embedder multilíngue do Google, misturar BM25 piorou; com o nomic-embed-text, melhorou.
 tags: [busca híbrida, avaliação, Qdrant, RRF]
@@ -35,4 +35,4 @@ tags: [busca híbrida, avaliação, Qdrant, RRF]
 
 Catálogo pequeno; as consultas foram escritas por mim conhecendo as sinopses (viés a favor da busca lexical); só 6 paráfrases e 8 buscas por nome. Diferenças de poucos centésimos não são conclusivas; a diferença entre 0,98 e 0,77 nas paráfrases é grande. Com um catálogo de ~1000 filmes (TMDB), o resultado pode mudar, e ainda não medi.
 
-Conceitos usados: [RAG na prática](@root/estudos/rag-bm25-embeddings-rrf.html).
+Conceitos usados: [RAG na prática](@root/blog/rag-bm25-embeddings-rrf.html).

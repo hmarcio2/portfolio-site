@@ -17,12 +17,36 @@ O Langfuse 4 não é um programa único: ele pede um conjunto de bancos e filas.
 | `redis` | `redis:7` | Filas e cache (com senha, sem despejo de dados) | 0,5 GiB |
 | `minio` | `chainguard/minio` | Armazenamento S3 dos eventos brutos e da mídia | 0,5 GiB |
 
-```
- apps (rede "edge")                          langfuse-web ──► postgres   (usuários, projetos, chaves)
- portfolio-chat ──► http://langfuse-web:3000      │      ├──► clickhouse (traces e observações)
- portfolio-filmes                                 │      ├──► redis      (fila)
- portfolio-planilhas                       langfuse-worker├──► minio      (eventos brutos em S3)
- navegador ──► Caddy ──► langfuse.SEUDOMINIO ─────┘
+```mermaid
+flowchart LR
+    subgraph Apps["Apps na rede Docker edge"]
+        A1["portfolio-chat"]:::data
+        A2["portfolio-filmes"]:::data
+        A3["portfolio-planilhas"]:::data
+    end
+
+    NAV["Navegador"]:::input --> CAD["Caddy HTTPS\nlangfuse.seudominio"]:::edge
+
+    subgraph LF["Servidor Langfuse (self-hosted)"]
+        WEB["langfuse-web\n(porta 3000)"]:::obs
+        WRK["langfuse-worker"]:::obs
+        PG[("PostgreSQL\nusuários · projetos · chaves")]:::db
+        CH[("ClickHouse\ntraces e observações")]:::db
+        RD[("Redis\nfila")]:::ai
+        MN[("MinIO S3\neventos brutos")]:::ai
+    end
+
+    A1 & A2 & A3 -->|"http://langfuse-web:3000"| WEB
+    CAD --> WEB
+    WEB --> PG & CH & RD & MN
+    WRK --> PG & CH & RD & MN
+
+    classDef input fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef edge fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
+    classDef obs fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+    classDef ai fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
 ```
 
 ## Decisões de segurança
@@ -64,13 +88,19 @@ Os outros 8 GB ficam para os apps (cerca de 2,5 GB de tetos configurados) e o si
 
 ## Um Langfuse para todos os projetos
 
-```
-Organização "Portfolio"
- ├─ Projeto portfolio-chat         ← chaves próprias, dados próprios
- ├─ Projeto portfolio-filmes
- ├─ Projeto portfolio-planilhas
- └─ Projeto chatbot                ← o meu outro projeto também cabe aqui
-        dentro de cada projeto:  environment · tags · nome do trace · sessão · release · metadata
+```mermaid
+flowchart TD
+    ORG["Organização Portfolio"]:::obs
+    ORG --> P1["Projeto portfolio-chat\n(chaves e dados próprios)"]:::data
+    ORG --> P2["Projeto portfolio-filmes"]:::data
+    ORG --> P3["Projeto portfolio-planilhas"]:::data
+    ORG --> P4["Projeto chatbot\n(outro projeto isolado)"]:::ai
+    P1 & P2 & P3 & P4 --> META["Metadados internos:\nenvironment · tags · trace · sessão · release · metadata"]:::db
+
+    classDef obs fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
+    classDef ai fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
 ```
 
 **Não existem subprojetos.** Projeto é o menor nível de isolamento; abaixo dele se agrupa por campos do trace:

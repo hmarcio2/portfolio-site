@@ -28,11 +28,11 @@ Cosseno e BM25 têm escalas incomparáveis, então somar as notas não faz senti
 nota(filme) = 1 / (60 + posição_no_vetor)  +  peso_bm25 / (60 + posição_no_bm25)
 ```
 
-(`k = 60`, o valor do [paper original](@root/estudos/paper-reciprocal-rank-fusion.html).) Cada lista contribui com os 30 primeiros candidatos (ou 4 vezes o número pedido, se maior), a nota é somada e os `k` melhores voltam. O **peso do BM25** é a extensão minha: o paper não trata de pesos.
+(`k = 60`, o valor do [paper original](@root/blog/paper-reciprocal-rank-fusion.html).) Cada lista contribui com os 30 primeiros candidatos (ou 4 vezes o número pedido, se maior), a nota é somada e os `k` melhores voltam. O **peso do BM25** é a extensão minha: o paper não trata de pesos.
 
 ### O peso ideal depende do embedder
 
-Medido em `evaluation/` (veja [Avaliação](@root/portfolio/recomendador-de-filmes/avaliacao.html)): com o embedder multilíngue do Google, a busca **só vetorial foi a melhor** e misturar BM25 piorou; com o `nomic-embed-text` (focado em inglês) e com o hash, a híbrida com peso 1 foi a melhor. Por isso o padrão é por embedder: **0** para o Google e **1** para os demais; `PORTFOLIO_FILMES_TEXT_WEIGHT` sobrescreve. Detalhes no estudo [Busca híbrida: o peso do BM25 depende do embedder](@root/estudos/busca-hibrida-peso-do-bm25.html).
+Medido em `evaluation/` (veja [Avaliação](@root/portfolio/recomendador-de-filmes/avaliacao.html)): com o embedder multilíngue do Google, a busca **só vetorial foi a melhor** e misturar BM25 piorou; com o `nomic-embed-text` (focado em inglês) e com o hash, a híbrida com peso 1 foi a melhor. Por isso o padrão é por embedder: **0** para o Google e **1** para os demais; `PORTFOLIO_FILMES_TEXT_WEIGHT` sobrescreve. Detalhes no estudo [Busca híbrida: o peso do BM25 depende do embedder](@root/blog/busca-hibrida-peso-do-bm25.html).
 
 Os três modos existem na API interna: `hybrid` (padrão), `vector` e `text`. Peso 0 equivale a `vector`, e o modo `text` ignora o peso (é BM25 puro).
 

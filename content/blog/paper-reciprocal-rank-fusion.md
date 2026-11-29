@@ -1,7 +1,7 @@
 ---
 title: "Reciprocal Rank Fusion (Cormack et al., 2009)"
-date: 2026-11-01
-seq: 6
+date: 2026-10-19
+seq: 2
 category: papers
 summary: O método simples de combinar rankings que usa só posições, por que a constante k existe e onde ele aparece na busca híbrida.
 tags: [busca híbrida, RRF, recuperação de informação, paper]
@@ -29,7 +29,7 @@ Que esse método simples, sem treino, supera métodos de fusão mais elaborados 
 
 ## Uso nos meus projetos
 
-O [recomendador de filmes](@root/portfolio/recomendador-de-filmes/index.html) combina vetor e BM25 por RRF, com um **peso por lista**. O paper não trata de pesos; essa é uma extensão minha, calibrada por medição. O resultado mostrou que o peso certo depende do embedder: veja [a análise](@root/estudos/busca-hibrida-peso-do-bm25.html).
+O [recomendador de filmes](@root/portfolio/recomendador-de-filmes/index.html) combina vetor e BM25 por RRF, com um **peso por lista**. O paper não trata de pesos; essa é uma extensão minha, calibrada por medição. O resultado mostrou que o peso certo depende do embedder: veja [a análise](@root/blog/busca-hibrida-peso-do-bm25.html).
 
 ## Limites
 

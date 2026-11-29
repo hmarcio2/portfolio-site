@@ -1,7 +1,7 @@
 ---
 title: "O agente de SQL inventou um número: checagem de ancoragem"
-date: 2026-11-01
-seq: 3
+date: 2026-11-10
+seq: 7
 category: analises
 summary: Numa pergunta sem resposta possível, o modelo ofereceu uma receita sem rodar SQL. O prompt não bastou; a solução foi conferir os números contra os resultados.
 tags: [agentes, alucinação, DuckDB, avaliação]

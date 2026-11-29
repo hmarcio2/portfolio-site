@@ -2,7 +2,7 @@
 
 Heriberto Márcio · Engenheiro de IA · catálogo e planejamento dos projetos.
 
-**Estado em novembro de 2026:** os projetos 00 (chat), 01 (recomendador de filmes) e 02 (agente de planilhas) estão implementados e testados localmente, cada um em repositório próprio (público no GitHub, licença MIT) com Docker e CI/CD preparados; ainda não estão no ar numa VPS, então não há demo pública. Os demais projetos (03 a 16) estão **planejados e ainda não existem**.
+**Estado em novembro de 2026:** os projetos 00 (chat), 01 (recomendador de filmes) e 02 (agente de planilhas) estão implementados e testados localmente, cada um em repositório próprio (público no GitHub, licença MIT) com Docker e CI/CD preparados; ainda não estão no ar numa VPS, então não há demo pública. O projeto 03 (conversor OCR para Markdown) está **implementado localmente** (núcleo de avaliação e benchmark medidos + pipeline adaptativo, reconstrução de Markdown por TSV, pós-correção com trava numérica, API FastAPI com fila assíncrona, interface web, Docker e 87 testes; falta publicar o repositório no GitHub). Os demais (04 a 16) estão **planejados e ainda não existem**.
 
 ## 1. Como o currículo orienta a escolha
 
@@ -72,6 +72,7 @@ Os itens 11–16 são sugestões minhas, além da sua lista.
 - **Estado:** implementado com upload (csv/xlsx), DuckDB travado, ferramentas `describe_table`, `run_sql` e `make_chart`, relatório em Markdown e 85 testes, incluindo tentativas de fuga do SQL. Avaliado com o Gemini Flash-Lite real: 23 de 24 perguntas numéricas corretas (a falha foi cota da API) e resistência à injeção de prompt numa célula; numa pergunta sem resposta possível o modelo inventou um número, o que levou a uma checagem de ancoragem que avisa números grandes que nenhuma consulta produziu.
 
 ### 03 · Conversor OCR → Markdown
+- **Estado:** implementado localmente (87 testes; falta publicar o repositório `portfolio-ocr` no GitHub). O núcleo de avaliação está pronto e medido (Tesseract e variantes, Docling com EasyOCR e Gemini com visão, em 11 páginas de 4 documentos com degradação simulada: o Gemini lê bem mesmo na foto ruim, o Tesseract chega a 90% na página limpa e colapsa na foto ruim, e pré-processar nem sempre ajuda). O conversor completo usa esses achados num pipeline adaptativo (`Tesseract TSV → Pré-proc → Gemini`), reconstrói títulos, listas e tabelas, oferece pós-correção por LLM com trava anti-alucinação numérica, API FastAPI com fila assíncrona (`/jobs`), interface web, traces no Langfuse e Docker/CI.
 - **O que é:** envia PDF/imagem digitalizada e recebe `.md` com títulos, listas e tabelas preservados.
 - **Como:** pré-processamento (deskew, binarização) → motores comparados (Tesseract, PaddleOCR, Docling/Marker, LLM com visão) → pós-correção por LLM → `.md`. Fila assíncrona (Redis + worker) para lotes.
 - **Diferencial:** uma página de **benchmark** comparando motores (CER/WER, tempo, custo) em documentos reais em português. Isso é o que separa um projeto de engenharia de uma demo.

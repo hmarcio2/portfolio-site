@@ -27,7 +27,7 @@ def site(tmp_path):
     content.mkdir()
     for name in ("site.yml", "home.md", "curriculo.yml", "roadmap.md"):
         shutil.copy(ROOT / "content" / name, content / name)
-    for section in ("estudos", "portfolio"):
+    for section in ("blog", "portfolio"):
         (content / section).mkdir()
     return tmp_path
 
@@ -39,7 +39,7 @@ def run(site: Path) -> Path:
 
 def card_slugs(html: str) -> list[str]:
     """Textos mostrados nos cards (a barra lateral também lista os títulos, então só olho dentro dos cards)."""
-    return re.findall(r'<article class="card">.*?class="stretch" href="[^"]*?/([^/"]+)\.html"', html, re.S)
+    return re.findall(r'<article\b[^>]*\bclass="card"[^>]*>.*?class="stretch" href="[^"]*?/([^/"]+)\.html"', html, re.S)
 
 
 def read(out: Path, rel: str) -> str:
@@ -50,7 +50,7 @@ def read(out: Path, rel: str) -> str:
 
 def test_real_content_builds_and_every_internal_link_resolves(tmp_path):
     pages = build.build_site(ROOT, tmp_path)
-    assert "index.html" in pages and "estudos/index.html" in pages and "portfolio/index.html" in pages
+    assert "index.html" in pages and "blog/index.html" in pages and "portfolio/index.html" in pages
     broken = []
     for page in pages:
         html = (tmp_path / page).read_text(encoding="utf-8")
@@ -70,10 +70,41 @@ def test_linkedin_and_github_are_in_the_header_of_every_page(tmp_path):
         assert cfg["linkedin"] in header and cfg["github"] in header, page
 
 
-def test_every_page_has_the_navbar_and_the_chat(tmp_path):
+def test_every_page_has_the_navbar_theme_motion_and_no_embedded_chat(tmp_path):
     for page in build.build_site(ROOT, tmp_path):
         html = (tmp_path / page).read_text(encoding="utf-8")
-        assert html.count('class="main-nav"') == 1 and 'id="chat"' in html and "chat.js" in html, page
+        assert (
+            html.count('class="main-nav"') == 1
+            and '<aside id="chat"' not in html
+            and 'id="chat-launcher"' not in html
+            and 'id="open-chat"' not in html
+            and 'assets/chat.js"></script>' not in html
+            and "motion.js" in html
+            and 'data-theme="light"' in html
+            and "data-theme-toggle" in html
+        ), page
+
+
+def test_real_content_renders_mermaid_diagrams(tmp_path):
+    build.build_site(ROOT, tmp_path)
+    home_html = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert "SFORUM 2024" in home_html and "sforum-2024-poster.jpg" in home_html
+    pages_with_mermaid = [
+        "index.html",
+        "portfolio/agente-de-planilhas/index.html",
+        "portfolio/chat-do-portfolio/index.html",
+        "portfolio/chat-do-portfolio/arquitetura.html",
+        "portfolio/conversor-ocr-markdown/arquitetura.html",
+        "portfolio/observabilidade-langfuse/index.html",
+        "portfolio/observabilidade-langfuse/servidor.html",
+        "portfolio/plataforma-docker-cicd/index.html",
+        "portfolio/plataforma-docker-cicd/edge-caddy.html",
+        "portfolio/recomendador-de-filmes/index.html",
+        "blog/paper-react.html",
+    ]
+    for rel in pages_with_mermaid:
+        html = (tmp_path / rel).read_text(encoding="utf-8")
+        assert 'class="language-mermaid"' in html and "classDef " in html, rel
 
 
 PUBLISHED_REPOS = {"portfolio-core", "portfolio-chat", "portfolio-filmes", "portfolio-planilhas", "portfolio-site",
@@ -90,94 +121,101 @@ def test_real_content_links_only_to_published_repositories(tmp_path):
 
 
 def test_every_project_page_shows_the_github_button(tmp_path):
-    """Todas as páginas de documentação de um projeto (visão geral e subpáginas) têm o botão do repositório."""
+    """Toda página de um projeto (visão geral e subpáginas) mostra o botão do repositório quando o projeto tem
+    ``repo`` no cabeçalho, e o aviso "Repositório a publicar" quando ainda não tem."""
     build.build_site(ROOT, tmp_path)
-    pages = [p for p in (tmp_path / "portfolio").glob("*/*.html") if p.parent.name != "categoria"]
-    assert pages, "nenhuma página de projeto gerada"
-    for page in pages:
-        assert "Código no GitHub" in page.read_text(encoding="utf-8"), str(page.relative_to(tmp_path))
+    checked = 0
+    for project in sorted((ROOT / "content" / "portfolio").iterdir()):
+        if not project.is_dir():
+            continue
+        meta, _ = build.split_front_matter((project / "index.md").read_text(encoding="utf-8"), project.name)
+        expected = "Código no GitHub" if meta.get("repo") else "Repositório a publicar"
+        for page in (tmp_path / "portfolio" / project.name).glob("*.html"):
+            assert expected in page.read_text(encoding="utf-8"), str(page.relative_to(tmp_path))
+            checked += 1
+    assert checked > 10, "poucas páginas de projeto conferidas"
 
 
 # ---------- ordenação e paginação ----------
 
 def test_sort_is_newest_first_and_seq_breaks_ties(site):
-    write_entry(site / "content" / "estudos", "antigo", day="2026-01-05", category="conceitos")
-    write_entry(site / "content" / "estudos", "novo", day="2026-03-01", category="conceitos")
-    write_entry(site / "content" / "estudos", "mesmo-dia-a", day="2026-02-01", category="conceitos", seq=1)
-    write_entry(site / "content" / "estudos", "mesmo-dia-b", day="2026-02-01", category="conceitos", seq=2)
-    entries = build.load_entries(site / "content", "estudos", build.load_site(site / "content")["categories"]["estudos"])
+    write_entry(site / "content" / "blog", "antigo", day="2026-01-05", category="conceitos")
+    write_entry(site / "content" / "blog", "novo", day="2026-03-01", category="conceitos")
+    write_entry(site / "content" / "blog", "mesmo-dia-a", day="2026-02-01", category="conceitos", seq=1)
+    write_entry(site / "content" / "blog", "mesmo-dia-b", day="2026-02-01", category="conceitos", seq=2)
+    entries = build.load_entries(site / "content", "blog", build.load_site(site / "content")["categories"]["blog"])
     assert [e.slug for e in entries] == ["novo", "mesmo-dia-b", "mesmo-dia-a", "antigo"]
 
 
 def test_listing_is_paginated_with_links_between_pages(site):
     for i in range(14):
-        write_entry(site / "content" / "estudos", f"estudo-{i:02d}", day=f"2026-02-{i + 1:02d}", category="conceitos")
+        write_entry(site / "content" / "blog", f"artigo-{i:02d}", day=f"2026-02-{i + 1:02d}", category="conceitos")
     out = run(site)
-    first, second, third = (read(out, f) for f in ("estudos/index.html", "estudos/pagina-2.html", "estudos/pagina-3.html"))
+    first, second, third = (read(out, f) for f in ("blog/index.html", "blog/pagina-2.html", "blog/pagina-3.html"))
     assert first.count('class="card"') == 6 and second.count('class="card"') == 6 and third.count('class="card"') == 2
-    assert card_slugs(first) == [f"estudo-{i:02d}" for i in range(13, 7, -1)]  # mais recente primeiro
-    assert card_slugs(second)[0] == "estudo-07" and card_slugs(third) == ["estudo-01", "estudo-00"]
+    assert card_slugs(first) == [f"artigo-{i:02d}" for i in range(13, 7, -1)]  # mais recente primeiro
+    assert card_slugs(second)[0] == "artigo-07" and card_slugs(third) == ["artigo-01", "artigo-00"]
     assert 'rel="next"' in first and 'rel="prev"' in third
     assert 'aria-current="page" aria-label="Página 2"' in second
     assert "pagina-4" not in third
 
 
 def test_single_page_has_no_pagination(site):
-    write_entry(site / "content" / "estudos", "unico", day="2026-02-01", category="conceitos")
-    assert 'class="pager"' not in read(run(site), "estudos/index.html")
+    write_entry(site / "content" / "blog", "unico", day="2026-02-01", category="conceitos")
+    assert 'class="pager"' not in read(run(site), "blog/index.html")
 
 
 def test_category_pages_are_paginated_and_empty_categories_are_hidden(site):
     for i in range(8):
-        write_entry(site / "content" / "estudos", f"c-{i}", day=f"2026-02-{i + 1:02d}", category="conceitos")
-    write_entry(site / "content" / "estudos", "p-0", day="2026-03-01", category="papers")
+        write_entry(site / "content" / "blog", f"c-{i}", day=f"2026-02-{i + 1:02d}", category="conceitos")
+    write_entry(site / "content" / "blog", "p-0", day="2026-03-01", category="papers")
     out = run(site)
-    assert (out / "estudos/categoria/conceitos.html").exists() and (out / "estudos/categoria/conceitos-pagina-2.html").exists()
-    assert not (out / "estudos/categoria/livros.html").exists()
-    sidebar = re.search(r'<aside class="side">.*?</aside>', read(out, "estudos/index.html"), re.S).group(0)
-    assert "Conceitos" in sidebar and "Papers" in sidebar and "Livros" not in sidebar
+    assert (out / "blog/categoria/conceitos.html").exists() and (out / "blog/categoria/conceitos-pagina-2.html").exists()
+    assert not (out / "blog/categoria/livros.html").exists()
+    sidebar = re.search(r'<aside class="side">.*?</aside>', read(out, "blog/index.html"), re.S).group(0)
+    assert "Conceitos &amp; Arquitetura" in sidebar and "Papers" in sidebar and "Livros" not in sidebar
 
 
 def test_sidebar_highlights_the_current_entry_and_opens_its_category(site):
-    write_entry(site / "content" / "estudos", "a", day="2026-02-01", category="conceitos")
-    write_entry(site / "content" / "estudos", "b", day="2026-02-02", category="papers")
-    html = read(run(site), "estudos/a.html")
-    assert re.search(r'<a href="../estudos/a.html" aria-current="page">a</a>', html)
+    write_entry(site / "content" / "blog", "a", day="2026-02-01", category="conceitos")
+    write_entry(site / "content" / "blog", "b", day="2026-02-02", category="papers")
+    html = read(run(site), "blog/a.html")
+    assert re.search(r'<a href="../blog/a.html" aria-current="page">a</a>', html)
     assert re.search(r"<details open>\s*<summary>Conceitos", html)
     assert re.search(r"<details>\s*<summary>Papers", html)
 
 
 def test_entry_page_links_to_newer_and_older(site):
     for i, slug in enumerate(["um", "dois", "tres"], 1):
-        write_entry(site / "content" / "estudos", slug, day=f"2026-02-{i:02d}", category="conceitos")
-    html = read(run(site), "estudos/dois.html")
+        write_entry(site / "content" / "blog", slug, day=f"2026-02-{i:02d}", category="conceitos")
+    html = read(run(site), "blog/dois.html")
     assert 'rel="prev"' in html and "tres.html" in html and 'rel="next"' in html and "um.html" in html
 
 
 def test_home_shows_the_latest_three_of_each_section(site):
     for i in range(5):
-        write_entry(site / "content" / "estudos", f"e-{i}", day=f"2026-02-{i + 1:02d}", category="conceitos")
+        write_entry(site / "content" / "blog", f"b-{i}", day=f"2026-02-{i + 1:02d}", category="noticias")
         write_entry(site / "content" / "portfolio", f"p-{i}", day=f"2026-03-{i + 1:02d}", category="agentes-rag")
     home = read(run(site), "index.html")
-    for shown in ("e-4", "e-3", "e-2", "p-4", "p-3", "p-2"):
+    for shown in ("b-4", "b-3", "b-2", "p-4", "p-3", "p-2"):
         assert f"{shown}.html" in home
-    assert "e-1.html" not in home and "p-1.html" not in home
-    assert "Todos os estudos (5)" in home and "Todos os projetos (5)" in home
+    assert "b-1.html" not in home and "p-1.html" not in home
+    assert "Todos os artigos (5)" in home and "Todos os projetos (5)" in home
 
 
 def test_drafts_and_underscore_files_are_skipped(site):
-    write_entry(site / "content" / "estudos", "visivel", day="2026-02-01", category="conceitos")
-    write_entry(site / "content" / "estudos", "_modelo", day="2026-02-02", category="conceitos")
-    (site / "content" / "estudos" / "rascunho.md").write_text(
+    write_entry(site / "content" / "blog", "visivel", day="2026-02-01", category="conceitos")
+    write_entry(site / "content" / "blog", "_modelo", day="2026-02-02", category="conceitos")
+    (site / "content" / "blog" / "rascunho.md").write_text(
         "---\ntitle: R\ndate: 2026-02-03\ncategory: conceitos\nsummary: s\ndraft: true\n---\ncorpo", encoding="utf-8")
     out = run(site)
-    assert (out / "estudos/visivel.html").exists()
-    assert not (out / "estudos/_modelo.html").exists() and not (out / "estudos/rascunho.html").exists()
+    assert (out / "blog/visivel.html").exists()
+    assert not (out / "blog/_modelo.html").exists() and not (out / "blog/rascunho.html").exists()
 
 
 def test_html_in_titles_is_escaped(site):
-    write_entry(site / "content" / "estudos", "x", day="2026-02-01", category="conceitos", title='"<script>alert(1)</script>"')
-    assert "<script>alert(1)</script>" not in read(run(site), "estudos/index.html")
+    write_entry(site / "content" / "blog", "x", day="2026-02-01", category="conceitos", title='"<script>alert(1)</script>"')
+    assert "<script>alert(1)</script>" not in read(run(site), "blog/index.html")
 
 
 # ---------- erros de conteúdo ----------
@@ -189,19 +227,19 @@ def test_html_in_titles_is_escaped(site):
     ("---\ntitle: T\ndate: ontem\ncategory: conceitos\nsummary: s\n---\nx", "AAAA-MM-DD"),
 ])
 def test_invalid_content_gives_a_clear_error(site, text, message):
-    (site / "content" / "estudos" / "ruim.md").write_text(text, encoding="utf-8")
+    (site / "content" / "blog" / "ruim.md").write_text(text, encoding="utf-8")
     with pytest.raises(build.BuildError, match=message):
         run(site)
 
 
 def test_bad_file_name_is_rejected(site):
-    write_entry(site / "content" / "estudos", "Nome Ruim", day="2026-02-01", category="conceitos")
+    write_entry(site / "content" / "blog", "Nome Ruim", day="2026-02-01", category="conceitos")
     with pytest.raises(build.BuildError, match="minúsculas"):
         run(site)
 
 
 def test_helpers():
     assert build.fmt_date(date(2026, 11, 1)) == "01 nov 2026"
-    assert build.list_path("estudos", 1) == "estudos/index.html" and build.list_path("estudos", 3) == "estudos/pagina-3.html"
-    assert build.list_path("estudos", 2, "papers") == "estudos/categoria/papers-pagina-2.html"
+    assert build.list_path("blog", 1) == "blog/index.html" and build.list_path("blog", 3) == "blog/pagina-3.html"
+    assert build.list_path("blog", 2, "papers") == "blog/categoria/papers-pagina-2.html"
     assert build.paginate([], 6) == [[]] and len(build.paginate(list(range(13)), 6)) == 3

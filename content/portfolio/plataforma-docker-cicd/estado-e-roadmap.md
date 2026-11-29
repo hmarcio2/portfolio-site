@@ -8,7 +8,7 @@ summary: O que foi validado, o que nunca foi exercitado e o caminho até ter tud
 
 | Item | Como |
 |---|---|
-| Testes de todos os repositórios (342) | Rodam localmente; nenhum chama um LLM real |
+| Testes do workspace (429 no total; 342 nos 7 repositórios publicados + 87 no OCR) | Rodam localmente; nenhum chama um LLM real |
 | Imagens Docker dos quatro componentes | Construídas e rodadas localmente com as restrições de produção: `healthy`, `/health` e rotas principais, sem erros |
 | Langfuse | Levantado de verdade, localmente; os testes de fumaça dos três apps passaram |
 | Varredura de segredos | Feita antes de publicar |

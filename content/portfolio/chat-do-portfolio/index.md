@@ -1,9 +1,15 @@
 ---
 title: Chat do portfólio (RAG com BM25)
-date: 2026-11-01
-seq: 1
+date: 2026-10-25
+seq: 3
 category: agentes-rag
 status: local
+stage: 4
+kind: Aplicação
+image: assets/images/proj-chat.jpg
+highlight_metric: "16/16 eval · 75 testes"
+target_host: "seudominio.com/api/chat"
+infra: "FastAPI · BM25 RAG · Docker (108 MiB)"
 repo: https://github.com/hmarcio2/portfolio-chat
 summary: Assistente que responde, em português ou inglês, sobre meu currículo e meus projetos, com streaming, guardrails e avaliação com o Gemini Flash-Lite real.
 tags: [FastAPI, SSE, RAG, BM25, Gemini, Langfuse]
@@ -17,9 +23,19 @@ Um assistente flutuante, presente em todas as páginas deste site, que responde 
 
 ## Como funciona, em uma linha
 
-```
-pergunta ─► consulta de busca ─► BM25 sobre trechos Markdown ─► até 5 trechos ─► prompt de sistema
-        ─► LLM (Gemini Flash-Lite por padrão) ─► resposta por SSE (meta · sources · delta… · done | error)
+```mermaid
+flowchart LR
+    Q["Pergunta do visitante"]:::input --> B["Consulta BM25\n(knowledge/*.md)"]:::data
+    B --> T["Top 5 trechos\nrecuperados"]:::db
+    T --> P["Prompt de sistema\n+ Contexto"]:::ai
+    P --> L["LLM\n(Gemini Flash-Lite)"]:::ai
+    L --> S["Streaming SSE\nmeta · sources · delta · done"]:::edge
+
+    classDef input fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
+    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+    classDef ai fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef edge fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
 ```
 
 ## Estado

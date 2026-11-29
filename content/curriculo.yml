@@ -3,16 +3,17 @@ headline: Engenheiro de IA · João Pessoa, PB
 
 experience:
   - role: Cientista de Dados e Engenheiro de IA
-    org: Dhauz (consultoria de dados e IA)
-    period: jun/2024 até hoje · remoto
+    org: Dhauz (hoje parte da Quantum Rise)
+    period: jun/2024 até hoje · Belo Horizonte, MG (Remoto)
     summary: >-
-      Agente de IA com RAG no padrão ReAct para um cliente internacional (projeto DSS), da prova de conceito à produção:
-      orquestração de ferramentas, planilhas convertidas em Parquet e consultadas com DuckDB, observabilidade com Langfuse
-      e MLflow, deploy em Azure. Também: visão computacional (YOLO), NLP com embeddings, churn e forecast,
-      pipelines em Databricks e Airflow, segmentação com dados públicos.
+      Consultoria de dados, ciência de dados e IA aplicada em clientes nacionais e internacionais, do protótipo (POC) à produção em escala.
+    highlights:
+      - "Agente de IA com RAG (DSS): arquitetura ReAct com orquestração de tools, planilhas convertidas em Parquet e consultadas via DuckDB, observabilidade com Langfuse/MLflow e deploy em Azure e Alibaba Cloud."
+      - "Engenharia de Dados e Forecast (Oi/NIO e TIM): pipelines em Databricks e Airflow processando milhões de registros/hora e modelos de churn e demanda com NeuralProphet, XGBoost e Scikit-learn."
+      - "Visão Computacional, NLP e Dados Públicos: contagem automática de itens em logística (YOLO), mapeamento de concorrência com embeddings (Job Hunter) e segmentação de market share cruzando IBGE e SUS (Opty)."
   - role: Professor de programação (tutor)
     org: Projeto CODE, FUNETEC-PB
-    period: mai/2023 a dez/2024
+    period: mai/2023 a dez/2024 · João Pessoa, PB
     summary: Ensino de lógica de programação a crianças do Ensino Fundamental da rede pública, com planejamento de aulas e avaliações.
 
 education:
@@ -20,6 +21,16 @@ education:
     org: UFPB
     period: 2018 a 2026
     note: Ênfase em IA e Machine Learning. TCC sobre biometria palmar com rede neural siamesa.
+
+publications:
+  - title: "Biometrics and Security: Implementation of Siamese Neural Networks for Embedded Systems"
+    authors: "DA SILVA JÚNIOR, Heriberto Márcio; SILVA, Verônica Maria Lima; FREIRE, Carmonizia da Silva; DE BRITO, Alisson Vasconcelos; PRIMO, João Janduy Brasileiro"
+    venue: "24th Microelectronics Students Forum (SFORUM 2024) — Chip on the Cliffs"
+    organizer: "SBMicro / SBC · João Pessoa, PB"
+    session: "Poster Session I (Poster #6) · 02–06 set 2024"
+    url: "https://drive.google.com/file/d/1xmVXtG6psCLUHZ4gDB3amui9bh0e07vO/view?usp=drivesdk"
+    image: "assets/images/sforum-2024-poster.jpg"
+    citation: "DA SILVA JÚNIOR, Heriberto Márcio; SILVA, Verônica Maria Lima; FREIRE, Carmonizia da Silva; DE BRITO, Alisson Vasconcelos; PRIMO, João Janduy Brasileiro. Biometrics and Security: Implementation of Siamese Neural Networks for Embedded Systems. In: 24th Microelectronics Students Forum (SFORUM 2024) — Chip on the Cliffs, 2024, João Pessoa. Anais [...]. João Pessoa: SBMicro / SBC, 2024. Poster Session I (Poster #6). Disponível em: https://drive.google.com/file/d/1xmVXtG6psCLUHZ4gDB3amui9bh0e07vO/view?usp=drivesdk"
 
 skills:
   - group: IA e ML

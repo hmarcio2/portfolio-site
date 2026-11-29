@@ -1,5 +1,6 @@
-# Agentes de IA, dados e backend, do protótipo à produção.
+# Do papel até a produção: sistemas de IA projetados para escalar.
+### Heriberto Márcio · Engenheiro de IA, Cientista de Dados & Engenheiro de Software
 
-Sou o Heriberto Márcio, engenheiro de IA em João Pessoa (PB). Trabalho com agentes e RAG, observabilidade de modelos e engenharia de dados, e meu objetivo é me tornar uma liderança técnica em IA.
+Atuo no desenvolvimento de soluções inteligentes de ponta a ponta — da concepção arquitetural e experimentação controlada ao empacotamento em containers, observabilidade e operação em servidor próprio.
 
-Este site reúne o que construo e o que estudo. Os projetos de cliente em que atuei são confidenciais; aqui recrio versões públicas com dados abertos ou sintéticos, cada uma com código, testes, medições e uma página de decisões. Nos estudos, registro conceitos, papers, livros e as análises que saem desses projetos.
+Meu trabalho combina **IA Generativa (Agentes Autônomos & RAG)**, **Machine Learning**, **Engenharia de Dados** e **Engenharia de Software** para transformar ideias complexas em sistemas confiáveis, auditáveis e mensuráveis.

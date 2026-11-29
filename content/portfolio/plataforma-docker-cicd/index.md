@@ -1,9 +1,15 @@
 ---
 title: Plataforma comum, Docker e CI/CD
-date: 2026-11-01
-seq: 5
+date: 2026-10-12
+seq: 1
 category: plataforma
-status: em-construcao
+status: local
+stage: 4
+kind: Infraestrutura
+image: assets/images/proj-platform.jpg
+highlight_metric: "7 repos · 429 testes · Caddy HTTPS"
+target_host: "VPS dedicada · Rede Docker Edge"
+infra: "Caddy 2 · Docker Compose · GHCR · CI/CD"
 repo: https://github.com/hmarcio2/portfolio-edge
 summary: Sete repositórios públicos com uma biblioteca compartilhada versionada, imagens Docker enxutas e endurecidas, um proxy Caddy único e GitHub Actions, prontos para uma VPS de 16 GB.
 tags: [Docker, GitHub Actions, Caddy, Python, GHCR]
@@ -29,17 +35,33 @@ Todos são **públicos**, com licença MIT, e o código está no GitHub (2026-11
 
 ## Como as peças se encaixam
 
-```
-GitHub (um repositório por projeto)                     VPS Hostinger
-  push → CI (testes + build + /health)
-  deploy (manual hoje) → build → ghcr.io/hmarcio2/<repo>:sha-…
-                       → SSH: compose.yml + trecho do Caddy → docker compose pull/up --wait
-                                                            ┌───────────── rede Docker "edge" ─────────────┐
- internet ─► Caddy (portfolio-edge, 80/443) ──────────────► │ site  chat  filmes  planilhas  (um compose cada) │
-              seudominio.com      → site:8080  e /api/chat → chat:8000                                      │
-              filmes.seudominio   → filmes:8000                                                            │
-              planilhas.seudominio→ planilhas:8000                                                         │
-                                                            └──────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    subgraph GH["GitHub (1 repositório por projeto)"]
+        PUSH["git push"]:::input --> CI["CI: testes + build + /health"]:::data
+        CI --> DEP["Deploy → GHCR\nghcr.io/hmarcio2/repo:sha"]:::obs
+    end
+
+    subgraph VPS["VPS Hostinger · Rede Docker edge"]
+        CAD["Caddy HTTPS\n(portfolio-edge · 80/443)"]:::edge
+        SITE["site:8080\nseudominio.com"]:::client
+        CHAT["chat:8000\n/api/chat"]:::ai
+        FIL["filmes:8000\nfilmes.*"]:::db
+        PLA["planilhas:8000\nplanilhas.*"]:::db
+        LF["langfuse:3000\nlangfuse.*"]:::obs
+    end
+
+    INT["Internet / Visitantes"]:::input --> CAD
+    DEP -.->|"SSH + docker compose pull/up --wait"| VPS
+    CAD --> SITE & CHAT & FIL & PLA & LF
+
+    classDef input fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
+    classDef obs fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
+    classDef edge fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef client fill:#cffafe,stroke:#0891b2,stroke-width:2px,color:#164e63
+    classDef ai fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
+    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
 ```
 
 ## Estado
@@ -52,7 +74,7 @@ GitHub (um repositório por projeto)                     VPS Hostinger
 
 | O quê | Resultado |
 |---|---|
-| Testes automáticos | core 51, chat 75, filmes 66, planilhas 97, site 29, Langfuse 24: **342**, nenhum chama um LLM real |
+| Testes automáticos | core 51, chat 75, filmes 66, planilhas 97, OCR 87, site 29, Langfuse 24: **429**, nenhum chama um LLM real |
 | Imagens Docker | site 48,5 MB; chat 271 MB; filmes 354 MB; planilhas 476 MB |
 | Memória em repouso, medida em Docker | chat 108 MiB, filmes 217 MiB (321 MiB com 5000 filmes), planilhas 170 MiB |
 | Orçamento de memória da VPS | Langfuse 8 GiB + apps ~2,4 GiB de tetos + sistema |

@@ -3,27 +3,78 @@
 {% block content %}
 <div class="with-side">
   {% include "_sidebar.html" %}
+
   <div class="main-col">
-    <h1 class="page-title">{{ heading }}</h1>
-    {% if intro %}<p class="lead">{{ intro }}</p>{% endif %}
-    <p class="muted count-line">{{ total }} {{ site.noun[section][0] if total == 1 else site.noun[section][1] }}, do mais recente ao mais antigo.</p>
+    <header class="listing-hero" data-reveal>
+      <div class="listing-hero-top">
+        <span class="eyebrow-tag{% if section == 'blog' %} amber{% endif %}">
+          {% if section == "portfolio" %}Vitrine de Engenharia · Do Papel à Produção{% else %}Blog · Notícias &amp; Notas de Estudo{% endif %}
+        </span>
+        {% if has_roadmap %}
+        <a class="roadmap-pill" href="{{ root }}portfolio/roadmap.html">Ver Roadmap de Próximos Projetos →</a>
+        {% endif %}
+      </div>
+
+      <h1 class="page-title">{{ heading }}</h1>
+      {% if intro %}<p class="lead">{{ intro }}</p>{% endif %}
+
+      <div class="listing-toolbar">
+        <div class="filter-pills" role="navigation" aria-label="Filtrar por categoria">
+          <a class="filter-pill{% if not category %} is-active{% endif %}" href="{{ root }}{{ list_path(section, 1) }}">Todos</a>
+          {% for c in active_categories %}
+          <a class="filter-pill{% if category == c.slug %} is-active{% endif %}" href="{{ root }}{{ c.url }}">
+            {{ c.name }} <span class="pill-count">{{ c.count }}</span>
+          </a>
+          {% endfor %}
+        </div>
+
+        <label class="search-box" aria-label="Buscar nesta página">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+          <input id="listing-search" type="search" placeholder="Filtrar por título, stack ou tag…">
+        </label>
+      </div>
+
+      <p class="muted count-line">{{ total }} {{ site.noun[section][0] if total == 1 else site.noun[section][1] }}, do mais recente ao mais antigo.</p>
+    </header>
+
     {% if cards %}
-    <div class="grid">
-      {% for e in cards %}{{ m.card(e, root) }}{% endfor %}
+    <div class="grid listing-grid{% if section == 'portfolio' %} project-grid{% else %} blog-grid{% endif %}">
+      {% for e in cards %}{{ m.card(e, root, loop.index0 * 60) }}{% endfor %}
     </div>
+    <p id="listing-empty-filter" class="empty" hidden>Nenhum resultado encontrado para este filtro nesta página.</p>
     {% else %}
     <p class="empty">Ainda não há nada por aqui.</p>
     {% endif %}
+
     {% if pagination|length > 1 %}
     <nav class="pager" aria-label="Paginação">
-      {% if prev_url %}<a class="btn" href="{{ root }}{{ prev_url }}" rel="prev">← Mais recentes</a>{% else %}<span class="btn off" aria-hidden="true">← Mais recentes</span>{% endif %}
+      {% if prev_url %}<a class="btn glass" href="{{ root }}{{ prev_url }}" rel="prev">← Mais recentes</a>{% else %}<span class="btn off" aria-hidden="true">← Mais recentes</span>{% endif %}
       <ol>
         {% for p in pagination %}
         <li><a href="{{ root }}{{ p.url }}"{% if p.current %} aria-current="page"{% endif %} aria-label="Página {{ p.n }}">{{ p.n }}</a></li>
         {% endfor %}
       </ol>
-      {% if next_url %}<a class="btn" href="{{ root }}{{ next_url }}" rel="next">Mais antigos →</a>{% else %}<span class="btn off" aria-hidden="true">Mais antigos →</span>{% endif %}
+      {% if next_url %}<a class="btn glass" href="{{ root }}{{ next_url }}" rel="next">Mais antigos →</a>{% else %}<span class="btn off" aria-hidden="true">Mais antigos →</span>{% endif %}
     </nav>
+    {% endif %}
+
+    {% if section == "blog" and site.socials %}
+    <section class="blog-social-banner" data-reveal data-spotlight>
+      <div>
+        <span class="eyebrow-tag amber">Compartilhando Conhecimento</span>
+        <h2>Notícias, estudos e futuros canais sociais</h2>
+        <p class="muted">Este blog centraliza minhas notas de estudo e comentários técnicos. Em breve, também compartilharei conteúdos curtos e demos no YouTube, X e Instagram.</p>
+      </div>
+      <div class="banner-pills">
+        {% for s in site.socials %}
+          {% if s.status == "active" and s.url %}
+          <a class="btn glass sm" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.label }} ↗</a>
+          {% else %}
+          <span class="soon-chip">{{ s.label }} · em breve</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
     {% endif %}
   </div>
 </div>

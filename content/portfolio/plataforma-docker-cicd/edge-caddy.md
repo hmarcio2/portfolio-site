@@ -54,12 +54,20 @@ Pressupõe uma VPS Ubuntu da Hostinger com Docker e Compose v2.20 ou mais novo (
 
 ## Como o tráfego chega a cada app
 
-```
-https://seudominio.com.br/              → site:8080
-https://seudominio.com.br/api/chat/chat → chat:8000   (o widget chama /api/chat/chat)
-https://filmes.seudominio.com.br/       → filmes:8000
-https://planilhas.seudominio.com.br/    → planilhas:8000
-https://langfuse.seudominio.com.br/     → langfuse-web:3000  (a interface; os apps enviam por http://langfuse-web:3000, interno)
+```mermaid
+flowchart LR
+    C["Caddy HTTPS\n(portfolio-edge)"]:::edge
+    C -->|"https://seudominio.com.br/"| S["site:8080"]:::client
+    C -->|"https://seudominio.com.br/api/chat/chat"| CH["chat:8000"]:::ai
+    C -->|"https://filmes.seudominio.com.br/"| F["filmes:8000"]:::db
+    C -->|"https://planilhas.seudominio.com.br/"| P["planilhas:8000"]:::db
+    C -->|"https://langfuse.seudominio.com.br/"| L["langfuse-web:3000\n(apps enviam via rede interna)"]:::obs
+
+    classDef edge fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef client fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    classDef ai fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
+    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+    classDef obs fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
 ```
 
 Os apps veem o IP do visitante em `X-Forwarded-For` (que o Caddy envia), e por isso rodam com `PORTFOLIO_TRUST_PROXY=1`: sem isso, o limite por cliente enxergaria todos como o IP do proxy.

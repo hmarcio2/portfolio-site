@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Gerador do site estático do portfólio.
+"""Gerador do site estático do portfólio e blog.
 
 Lê o conteúdo em Markdown (``content/``), aplica os templates (``templates/``) e escreve HTML puro em ``dist/``:
 
-    content/home.md, content/curriculo.yml     -> index.html (quem sou, resumo do currículo, últimos projetos e estudos)
-    content/estudos/*.md                       -> estudos/index.html (cards paginados, do mais recente ao mais antigo),
-                                                  uma página por estudo, e uma página por categoria
+    content/home.md, content/curriculo.yml     -> index.html (apresentação, ciclo do papel à produção, projetos, blog, stack, currículo e canais)
+    content/blog/*.md                          -> blog/index.html (cards paginados, do mais recente ao mais antigo),
+                                                  uma página por artigo e uma página por categoria
     content/portfolio/*.md                     -> portfolio/index.html (cards paginados) e uma página por projeto
     content/portfolio/<projeto>/index.md       -> projeto com documentação em várias páginas: index.md é a visão geral
     content/portfolio/<projeto>/<pagina>.md       e cada outro .md é uma página da documentação (``order`` define a ordem),
                                                   com barra lateral própria do projeto
     content/roadmap.md                         -> portfolio/roadmap.html (projetos planejados)
 
-Cada ``.md`` começa com um cabeçalho YAML (title, date, category, summary...). Veja o README para escrever um estudo
-ou documentar um projeto novo. Uso:
+Cada ``.md`` começa com um cabeçalho YAML (title, date, category, summary...). Veja o README para publicar um artigo
+no blog ou documentar um projeto novo. Uso:
 
     python build.py            # gera dist/
     python build.py --out ../public
@@ -38,7 +38,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 ROOT = Path(__file__).resolve().parent
 OVERVIEW_LABEL = "Visão geral"
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
-SECTIONS = ("estudos", "portfolio")
+SECTIONS = ("blog", "portfolio")
 REQUIRED = ("title", "date", "category", "summary")
 _FRONT = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?", re.DOTALL)
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -94,6 +94,18 @@ class Entry:
     @property
     def pages(self) -> int:        # visão geral + páginas de documentação
         return 1 + len(self.docs)
+
+    @property
+    def stage_num(self) -> int:
+        """Etapa atual (1..5) no ciclo Do Papel à Produção."""
+        raw = self.meta.get("stage")
+        if raw is not None:
+            try:
+                return max(1, min(5, int(raw)))
+            except (TypeError, ValueError):
+                pass
+        status = self.meta.get("status", "")
+        return {"no-ar": 5, "local": 4, "em-construcao": 3, "planejado": 1}.get(status, 3)
 
 
 # ---------- leitura ----------
@@ -282,15 +294,27 @@ class Builder:
             cv = yaml.safe_load((self.content / "curriculo.yml").read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
             raise BuildError(f"content/curriculo.yml: YAML inválido ({exc})") from None
+        total_doc_pages = sum(e.pages for e in self.entries["portfolio"])
         self.render("home.html", "index.html", section="home", title=self.cfg["name"],
                     description=self.cfg.get("description", ""), about=self.md(about_text, ""), cv=cv,
-                    latest_projects=self.entries["portfolio"][:3], latest_studies=self.entries["estudos"][:3],
-                    counts={s: len(self.entries[s]) for s in SECTIONS})
+                    latest_projects=self.entries["portfolio"][:3], latest_posts=self.entries["blog"][:3],
+                    counts={s: len(self.entries[s]) for s in SECTIONS},
+                    total_doc_pages=total_doc_pages)
 
     def listings(self, section: str) -> None:
         size = int(self.cfg.get("page_size", {}).get(section, 6))
         scopes: list[tuple[str | None, list[Entry]]] = [(None, self.entries[section])]
         scopes += [(c["slug"], [e for e in self.entries[section] if e.category == c["slug"]]) for c in self.cats[section]]
+        active_categories = [
+            {
+                "slug": c["slug"],
+                "name": c["name"],
+                "url": list_path(section, 1, c["slug"]),
+                "count": sum(1 for e in self.entries[section] if e.category == c["slug"]),
+            }
+            for c in self.cats[section]
+            if any(e.category == c["slug"] for e in self.entries[section])
+        ]
         for category, items in scopes:
             if category is not None and not items:
                 continue
@@ -307,6 +331,8 @@ class Builder:
                     prev_url=list_path(section, n - 1, category) if n > 1 else None,
                     next_url=list_path(section, n + 1, category) if n < len(pages) else None,
                     total=len(items), category=category,
+                    active_categories=active_categories,
+                    has_roadmap=(section == "portfolio" and (self.content / "roadmap.md").exists()),
                 )
 
     def sidebar_extra(self, section: str, current: bool = False) -> list[dict]:
@@ -317,9 +343,11 @@ class Builder:
     def entry_page(self, e: Entry) -> None:
         ordered = self.entries[e.section]
         i = ordered.index(e)
+        html, toc = self.md_toc(e.body, "../")
         self.render(
             "entry.html", e.path, section=e.section, title=e.title, description=e.summary, entry=e,
-            body=self.md(e.body, "../"), category_name=self.cat_name(e.section, e.category),
+            body=html, toc=toc if len(toc) >= 3 else [],
+            category_name=self.cat_name(e.section, e.category),
             category_url=list_path(e.section, 1, e.category),
             newer=ordered[i - 1] if i > 0 else None, older=ordered[i + 1] if i + 1 < len(ordered) else None,
             sidebar=self.sidebar(e.section, entry=e), section_title=self.cfg["section_titles"][e.section],

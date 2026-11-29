@@ -1,6 +1,6 @@
 ---
 title: "RAG na prática: BM25, embeddings e fusão de rankings"
-date: 2026-11-01
+date: 2026-10-14
 seq: 1
 category: conceitos
 summary: O que cada tipo de busca enxerga, quando um empata com o outro e como combinar os dois sem somar notas incomparáveis.
@@ -29,11 +29,11 @@ Cosseno e BM25 têm escalas diferentes, então somar as notas não faz sentido. 
 nota(trecho) = soma, sobre cada lista, de  peso / (k + posição)
 ```
 
-com `k` em torno de 60 (veja o [resumo do paper](@root/estudos/paper-reciprocal-rank-fusion.html)). Quem aparece bem posicionado em várias listas sobe. Dá para dar um peso a cada lista.
+com `k` em torno de 60 (veja o [resumo do paper](@root/blog/paper-reciprocal-rank-fusion.html)). Quem aparece bem posicionado em várias listas sobe. Dá para dar um peso a cada lista.
 
 ## O que medi
 
 - No [chat do portfólio](@root/portfolio/chat-do-portfolio/index.html), com 49 trechos, BM25 e embeddings empataram no que importa (o trecho certo entre os 5 enviados ao modelo). Fiquei com o BM25, porque ele não custa nada.
-- No [recomendador de filmes](@root/portfolio/recomendador-de-filmes/index.html), a melhor estratégia **dependeu do embedder**: veja [Busca híbrida: o peso do BM25 depende do embedder](@root/estudos/busca-hibrida-peso-do-bm25.html).
+- No [recomendador de filmes](@root/portfolio/recomendador-de-filmes/index.html), a melhor estratégia **dependeu do embedder**: veja [Busca híbrida: o peso do BM25 depende do embedder](@root/blog/busca-hibrida-peso-do-bm25.html).
 
 A regra que tiro disso: não escolha a arquitetura de busca por moda. Escreva perguntas de teste, meça o acerto e só então adicione peças.
