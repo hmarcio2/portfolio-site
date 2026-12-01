@@ -1,49 +1,31 @@
 ---
 title: Limites e próximos passos
 order: 10
-summary: O que o analista não faz, o que não foi medido e o que vem a seguir.
+summary: O que já foi concluído na v2.0, os limites conhecidos honestos e o que fica para o deploy na VPS (TF-08) e próximas releases.
 ---
+
+## O que evoluiu da v1 para a v2.0
+
+- [x] Stack compartilhada `_data` (PostgreSQL 16 + `pgvector` + `Apache AGE`) com backup/restore verificado (`TF-00`).
+- [x] Arquitetura Hexagonal + Alembic (9 tabelas, 26 índices) + testes AST (`TF-01`).
+- [x] Multi-tenancy (`tenant → project → dataset`), API Keys SHA-256 com escopos, cotas diárias e CLI `bootstrap` (`TF-02`).
+- [x] Ingestão versionada ≤ 25 MB em Parquet ZSTD, catálogo semântico `pgvector` sem vazar células e expurgo LGPD (`TF-03`).
+- [x] `DuckDBSandboxEngine` multi-dataset (JOIN entre até 5 planilhas) + REST/SSE `/api/v1/query` (`TF-04`).
+- [x] Protocolo **Google Agent2Agent (A2A)** (`/.well-known/agent.json`, `POST /a2a`, Tasks persistidas, Artifacts e cliente exemplo) (`TF-05`).
+- [x] Modo Demo efêmero `/api/v1/demo/*`, `/api/v1/feedback` e Web Playground v2.0 (`TF-06`).
+- [x] Rodada oficial de avaliação N× (`EV-01..EV-14`, `--runs 3`, 39 execuções) fechando em **13/13 (100% por maioria)** + benchmarks Docker M1–M4 (`TF-07`).
+- [x] Documentação As-Built modular (Modelo Tipo 2) em `docs/` no repositório do projeto (`TF-08.3` parcial).
 
 ## Limites conhecidos
 
-**Dos dados**
-- **Formatos:** só `.csv` e `.xlsx`; `.xls` antigo e arquivos com senha não são suportados.
-- **Fórmulas do Excel** chegam como o último valor calculado salvo; não são recalculadas.
-- **Planilhas bagunçadas** (cabeçalhos em várias linhas, tabelas lado a lado, células mescladas, totais no meio) são lidas como vierem, e o modelo pode se confundir.
-- **Tamanho:** até 5 MB, 200 mil linhas, 100 colunas e 5 abas por padrão.
-
-**Do agente**
-- **O modelo pode errar a interpretação** mesmo com o número certo: a checagem de ancoragem prova que o número **veio de uma consulta**, não que a consulta responde à pergunta.
-- **Números pequenos e percentuais** derivados pelo modelo não são conferidos.
-- **O histórico guarda só o texto:** perguntas de acompanhamento que dependem de resultados anteriores refazem a consulta.
-- **Um modelo pequeno:** o Flash-Lite errou o caso do "lucro" na primeira rodada e inventou um número; foi corrigido e medido, mas outros casos que não testei podem falhar.
-
-**De privacidade e operação**
-- **O conteúdo que o modelo vê vai ao provedor do LLM** (30 linhas por consulta, células de até 200 caracteres). A interface avisa; não há detecção de dados pessoais.
-- **Sem login:** o `session_id` aleatório é a credencial da análise.
-- **Estado em memória:** reiniciar o container apaga as sessões (e os arquivos, que estão em `tmpfs`).
-
-**De validação**
-- **A rodada completa de avaliação não foi repetida** depois das correções; só 3 das 10 perguntas foram re-medidas.
-- **Planilha sintética**, perguntas de resposta única; **perguntas abertas e planilhas ambíguas não foram avaliadas**.
-- **Nunca rodou na VPS** nem no CI do GitHub.
+- **Publicação na VPS (`TF-08.1` / `TF-08.2`):** toda a stack está calibrada e medida localmente, mas o deploy na Hostinger KVM 4 ainda será executado (e o billing do GitHub Actions precisa ser liberado para o pipeline GHCR).
+- **Planilhas "bagunçadas" e fórmulas:** assume 1 tabela por aba com cabeçalho na primeira linha; fórmulas do Excel chegam como último valor salvo; `.xls` antigo e arquivos com senha não são suportados.
+- **Conteúdo enviado ao provedor LLM:** até 30 linhas por resultado SQL (células ≤ 200 chars) são enviadas ao provedor de IA. Antes de abrir a demo pública, conferir os termos do plano pago/gratuito do Google.
+- **Ancoragem:** verifica números ≥ 1.000 (não prova correção semântica de um SQL mal formulado).
+- **A2A Push Notifications:** declarado `pushNotifications: false`; consumidores usam `message/send`, `message/stream` ou `tasks/get`.
 
 ## Próximos passos
 
-- [ ] Repetir a rodada completa (10 perguntas × 3 execuções) com o código atual e comparar com o Ollama local e com um modelo maior (modelo × acertos × custo).
-- [ ] Avaliar perguntas abertas (insights) e planilhas com colunas ambíguas.
-- [ ] Conferir os termos do plano gratuito da API do Google antes de expor a demo (veja [Operação](@root/portfolio/agente-de-planilhas/operacao.html)).
-- [ ] Validar os traces com tráfego real, calcular o **custo por conversa** e decidir a retenção.
-- [ ] Exportar o relatório também em PDF ou DOCX, com os gráficos.
-- [ ] **Cache de prompt** do esquema e das ferramentas (um prefixo estável por sessão), para baixar o custo por pergunta.
-- [ ] Detectar o formato de data americano e dados pessoais na planilha antes de enviar ao provedor.
-
-## Decisões que valem ser revistas
-
-| Decisão | Motivo atual | Quando mudar |
-|---|---|---|
-| DuckDB em memória por sessão | Isolamento e descarte baratos | Planilhas grandes ou análises que precisem sobreviver a reinício |
-| Só 30 linhas visíveis ao modelo | Custo e privacidade | Se o modelo precisar de amostras maiores para entender colunas difíceis |
-| Checagem de ancoragem só para números ≥ 1000 | Evita falsos alarmes com percentuais | Se a taxa de números pequenos inventados for relevante |
-| Captura de conteúdo desligada nos traces | Os dados são do visitante | Se for preciso depurar com conteúdo, com retenção e aviso definidos |
-| Gemini Flash-Lite como padrão | O mais barato; passou nas perguntas medidas | Se o custo de erros (cota, SQL errado) superar a economia |
+- [ ] **Lançamento 1 na Hostinger KVM 4 (`TF-08`):** subir `portfolio-edge`, `_data`, `planilhas-api` e `portfolio-site`, validar `docker stats` em produção e publicar a URL ao vivo na documentação.
+- [ ] **`REL-02`:** BYOK (chave LLM por projeto), linhagem de datasets usando `Apache AGE` (já instalado no `_data`), webhooks A2A (`pushNotifications`) e exportação de relatório em PDF/DOCX com gráficos.
+- [ ] **`REL-03`:** extrair `DuckDBSandboxEngine` para container `duckdb-runner` dedicado atrás de `QueryEnginePort` caso a concorrência cresça além de uma única VPS.

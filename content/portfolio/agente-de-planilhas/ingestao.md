@@ -1,59 +1,46 @@
 ---
 title: Ingestão dos dados
 order: 2
-summary: Como o upload é validado, lido, limpo e carregado, com todos os limites e as decisões de normalização.
+summary: Pipelines DP-01 (Parquet ZSTD até 25 MB), DP-02 (indexação semântica pgvector sem vazar células), DP-03 (expurgo LGPD) e modo demo.
 ---
 
-O arquivo vem de um visitante desconhecido, então a ingestão (`app/data.py`) desconfia de tudo: formato, tamanho, estrutura e conteúdo.
+A ingestão opera em dois fluxos compartilhando a mesma base de validação defensiva (`.csv` e `.xlsx`, anti-*zip-bomb* 20×, normalização de nomes e tipos): o fluxo **versionado multi-tenant (`DP-01` → `DP-02` → `DP-03`)** e o **Modo Demo efêmero**.
 
-## Validações
+## Validações (`DP-01`)
 
-| Verificação | Regra | Mensagem ao usuário |
+| Verificação | Regra | Mensagem ao usuário (HTTP 422) |
 |---|---|---|
 | Arquivo vazio | Recusado | "O arquivo está vazio." |
-| Formato | Só `.csv` e `.xlsx` (pela extensão) | "Formato não suportado. Envie um arquivo .csv ou .xlsx." |
-| Tamanho | Até 5 MB (`PORTFOLIO_SHEETS_MAX_MB`) | "O arquivo excede o limite de 5 MB." |
-| `.xlsx` válido | Precisa ser um zip de verdade | "O arquivo não parece um .xlsx válido." |
-| *Zip bomb* | O conteúdo descompactado do `.xlsx` não pode passar de 20 vezes o limite de tamanho | "O conteúdo descompactado do arquivo é grande demais." |
-| Linhas | Até 200 000 por tabela | "A tabela 'x' tem mais de 200000 linhas." |
-| Colunas | Até 100 por tabela | "A tabela 'x' tem mais de 100 colunas." |
-| Abas | Até 5 abas com dados | "A planilha tem mais de 5 abas com dados." |
-| Sem dados | Tabelas vazias são ignoradas; se não sobrar nenhuma, recusa | "Não encontrei dados na planilha." |
+| Formato | Só `.csv` e `.xlsx` | "Formato não suportado. Envie um arquivo .csv ou .xlsx." |
+| Tamanho | Até **25 MB** no modo autenticado (`PORTFOLIO_SHEETS_AUTH_MAX_MB`) · **5 MB** no Modo Demo | "O arquivo excede o limite de X MB." |
+| `.xlsx` válido e *zip bomb* | Zip válido e conteúdo descompactado ≤ 20× o limite | "O conteúdo descompactado do arquivo é grande demais." |
+| Dimensões | Até 200.000 linhas, 100 colunas e 5 abas com dados por arquivo | Mensagem específica indicando tabela/limite |
 
-Todos os limites são configuráveis por variável de ambiente ([Operação](@root/portfolio/agente-de-planilhas/operacao.html)). A mensagem de cada recusa é mostrada ao usuário (HTTP 422).
+## Pipeline versionado: Parquet ZSTD + URN + Idempotência
 
-## Leitura
+Ao chamar `POST /api/v1/datasets` (escopo `datasets:write`), `IngestionUseCase` executa:
 
-- **CSV:** o separador é detectado automaticamente (`sep=None`), e a codificação é tentada em UTF-8 (com BOM) e, se falhar, em Latin-1, que cobre os CSVs gerados no Excel em português.
-- **XLSX:** lido com `openpyxl`, **todas as abas**, depois da checagem de *zip bomb*. Fórmulas chegam como o **último valor calculado** salvo no arquivo (não são recalculadas). `.xls` antigo e arquivos protegidos por senha não são suportados.
+1. **Validação de slug e URN:** constrói `urn:sheets:<tenant>:<project>:<dataset>` (`DatasetURN`, rejeitando caracteres inválidos e path traversal).
+2. **Idempotência por `file_sha256`:** se o mesmo arquivo já for a versão atual daquele dataset, retorna a versão existente sem reescrever Parquets nem duplicar registros.
+3. **Conversão para Parquet ZSTD (`convert_spreadsheet_to_parquets`):** cada aba vira um Parquet comprimido em `tenants/{t}/projects/{p}/datasets/{d}/vN/{tabela}.parquet` via `StoragePort` (`LocalFileStorage` por padrão na KVM 4 ou `S3Storage` para MinIO). No benchmark local M3, um CSV de **80.000 linhas (1,53 MB)** comprimiu para **6,2 KB em Parquet ZSTD** em **1,61 s**.
+4. **Registro no Control Plane (`db_planilhas`):** persiste `datasets` e `dataset_versions` (com `tables_schema` em `JSONB` indexado com GIN e `expires_at` calculado pela retenção do projeto).
 
-## Limpeza e tipos
+## Catálogo semântico `pgvector` (`DP-02`)
 
-Para cada aba (uma aba vira uma tabela; o CSV vira uma tabela com o nome do arquivo):
+Logo após gravar a nova versão, `DP-02` gera um resumo textual **estritamente de metadados** — `slug`, `urn`, descrição fornecida pelo usuário, nomes de tabelas, colunas e tipos — **sem nunca incluir valores de células** (proteção LGPD).
 
-1. **Remove** linhas e colunas completamente vazias.
-2. **Normaliza os nomes** de tabelas e colunas: minúsculas, sem acento, só letras, números e `_`, começando com letra, até 60 caracteres, únicos (`Região` vira `regiao`; um nome repetido vira `nome_2`). Isso evita aspas e caracteres estranhos no SQL que o modelo escreve. Um nome vazio ou só com símbolos vira `coluna_N` ou `aba_N`.
-3. **Detecta datas** em colunas de texto, mas só quando **todos** os valores são datas no mesmo formato: ISO (`2026-01-05`, com hora opcional) ou brasileiro (`dd/mm/aaaa`); aí a coluna vira `TIMESTAMP`. Uma coluna com um valor que não é data fica como texto (assim não se perdem valores).
-4. **Tipos mistos viram texto:** uma coluna com números e palavras misturados vira texto, em vez de falhar ou perder dados.
+- O texto é vetorizado em **768 dimensões** (`GeminiEmbeddingAdapter` via `text-embedding-004` quando `GOOGLE_API_KEY` está ativa, com fallback determinístico `DeterministicHashEmbedding` para offline/testes) e salvo em `dataset_embeddings` com índice **HNSW (`vector_cosine_ops`)**.
+- Na busca (`GET /api/v1/datasets?q=...`) ou na resolução automática de `POST /api/v1/query` e `POST /a2a` (quando o consumidor omite `dataset_ids`), o banco executa distância cosseno **sempre filtrada por `project_id` e `deleted_at IS NULL`**.
+- Validado no teste `EV-14` (`tests/test_tf07_eval_v2.py`) e no teste E2E real contra o PostgreSQL 16 + `pgvector`.
 
-## Carga no DuckDB
+## Soft-delete e expurgo físico LGPD (`DP-03`)
 
-Cada tabela é gravada em **Parquet** num diretório temporário próprio da sessão e carregada (`CREATE TABLE ... AS SELECT * FROM read_parquet(...)`) num DuckDB **em memória**, com `memory_limit` de 512 MB e 2 threads. O Parquet serve como formato intermediário colunar e tipado, o mesmo caminho que usei no projeto real.
-
-Em seguida o banco é **travado** (veja [Segurança do SQL](@root/portfolio/agente-de-planilhas/seguranca-do-sql.html)). O app registra, por tabela, o nome, o número de linhas e as colunas com os tipos, e esse esquema vai para o prompt do modelo e para a interface.
-
-## Sessões
-
-| Parâmetro | Padrão | Variável |
-|---|---|---|
-| Vida da sessão sem uso | 30 min | `PORTFOLIO_SHEETS_TTL_SECONDS` |
-| Análises simultâneas | 30 | `PORTFOLIO_SHEETS_MAX_SESSIONS` |
-
-Passando do máximo de sessões, o upload devolve 503 ("Muitas análises em andamento. Tente novamente em alguns minutos."). Cada leitura de sessão renova o contador de uso; a limpeza de expiradas roda a cada minuto e também a cada upload.
+- **`DELETE /api/v1/datasets/{did}`:** marca `deleted_at` e **apaga imediatamente os embeddings** de `dataset_embeddings` (o dataset some no mesmo instante do catálogo e da busca semântica).
+- **`DELETE /api/v1/datasets/{did}?purge=true`:** além do soft-delete e da limpeza de vetores, remove fisicamente todos os Parquets no `StoragePort` e exclui definitivamente os metadados do banco (direito do titular LGPD).
+- **`purge_expired` (job idempotente):** varre datasets soft-deleted ou com `expires_at` vencido e executa a limpeza física de Parquets e registros.
 
 ## O que a ingestão não resolve
 
-- **Planilhas "bagunçadas":** cabeçalhos em várias linhas, tabelas lado a lado na mesma aba, células mescladas e totais no meio dos dados são lidos como vierem, e o modelo pode se confundir. A análise assume uma tabela por aba, com cabeçalho na primeira linha.
-- **Datas ambíguas** (`03/04/2026`) são lidas como dia/mês/ano, sempre; planilhas em formato americano seriam lidas errado (a coluna só vira data se todas as linhas cabem no formato, mas o dia e o mês podem ser trocados em silêncio).
-- **Números como texto** (`"1.234,56"` entre aspas, por exemplo) continuam como texto; o modelo precisa converter no SQL.
-- **Dados sensíveis:** não há detecção de dados pessoais na planilha. O conteúdo que o modelo vê vai para o provedor do LLM.
+- **Planilhas "bagunçadas":** cabeçalhos em várias linhas, tabelas lado a lado na mesma aba e células mescladas são lidos como vierem.
+- **Fórmulas do Excel:** chegam como o último valor calculado salvo no arquivo.
+- **Datas ambíguas (`03/04/2026`):** tratadas no padrão brasileiro (`dd/mm/aaaa`).

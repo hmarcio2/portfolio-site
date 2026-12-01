@@ -1,72 +1,48 @@
 ---
-title: API e interface
+title: API, protocolo A2A e interface
 order: 7
-summary: As rotas, os eventos SSE (texto, ferramentas, gráfico, aviso), os códigos de erro e a página.
+summary: Rotas REST/SSE (/api/v1/*), protocolo Google Agent2Agent (Agent Card + JSON-RPC 2.0 /a2a), contratos de erro com error_id e Web Playground v2.0.
 ---
 
-## Rotas
+## 1. API Convencional (REST + SSE · `/api/v1`)
 
-| Método e rota | Para quê |
-|---|---|
-| `POST /upload` | Envia a planilha (`multipart/form-data`, campo `file`) e cria a sessão |
-| `POST /chat` | Faz uma pergunta sobre a planilha e recebe a resposta em streaming (SSE) |
-| `GET /sessions/{id}/report.md` | Baixa o relatório da análise em Markdown (`analise.md`) |
-| `DELETE /sessions/{id}` | Apaga a sessão e os arquivos ("Nova planilha") |
-| `GET /health` | `{"status": "ok", "sessions": 0, "provider": "..."}` |
-| `GET /` | A interface estática (`web/`) |
-
-## `POST /upload`
-
-Campo `file` com um `.csv` ou `.xlsx` (até 5 MB por padrão). Resposta:
-
-```json
-{
-  "session_id": "gm2ItX1fy837jVf3FLgtCw",
-  "filename": "t.csv",
-  "tables": [{"name": "t", "rows": 2, "columns": [{"name": "regiao", "type": "VARCHAR"}, {"name": "vendas", "type": "BIGINT"}]}],
-  "ttl_minutes": 30
-}
-```
-
-| Código | Quando |
-|---|---|
-| 422 | Arquivo recusado (formato, tamanho, linhas, colunas, abas, vazio ou ilegível); a mensagem diz o motivo |
-| 429 | Mais de 5 uploads por minuto por cliente (com `Retry-After`) |
-| 503 | Muitas análises simultâneas (limite de sessões) |
-
-## `POST /chat`
-
-**Requisição:** `{"session_id": "...", "message": "qual região vendeu mais?"}`. O `session_id` é **obrigatório** (vem do upload).
-
-**Erros antes do stream:** 404 (sessão inexistente ou expirada: "Envie a planilha novamente"), 422 (pergunta vazia ou maior que 1000 caracteres), 429 (taxa de 10 por minuto, ou teto diário de 300 análises).
-
-**Resposta:** `text/event-stream`:
-
-| Evento | Dados | Quando |
+| Método e rota | Auth / Escopo | Função |
 |---|---|---|
-| `meta` | `{"session_id": "...", "trace_id": "..."}` | Primeiro (o `trace_id` só com o Langfuse ligado) |
-| `delta` | `{"text": "..."}` | Pedaços do texto do modelo; pode haver texto antes e depois das ferramentas |
-| `tool` | `{"name": "run_sql", "input": {"query": "SELECT ..."}}` | Cada chamada de ferramenta; a interface mostra um chip e a consulta ao passar o mouse |
-| `chart` | `{"kind": "bar", "title": "...", "x": "regiao", "labels": [...], "datasets": [{"label": "total", "data": [...]}]}` | Quando `make_chart` desenhou algo |
-| `warning` | `{"unverified": ["96.069,57"]}` | Números grandes da resposta que nenhuma consulta produziu, **antes** do `done` |
-| `done` | `{"queries": 2}` | Fim normal, com o número de consultas SQL feitas |
-| `error` | `{"error": "..."}` | Falha do provedor ou do agente (recusa, teto de passos, resposta cortada) |
+| `GET /health` | Público | Saúde da API, `db` (`ok\|disabled\|error`) e `storage` (200 ou 503) |
+| `POST /api/v1/admin/tenants` | `X-Admin-Key` | Cria tenant (201 / 409) |
+| `POST /api/v1/admin/tenants/{tid}/projects` | `X-Admin-Key` | Cria projeto com cota diária e retenção padrão |
+| `POST /api/v1/admin/projects/{pid}/keys` | `X-Admin-Key` | Emite API Key escopada (retorna segredo 1 única vez; salva só hash SHA-256) |
+| `DELETE /api/v1/admin/keys/{kid}` | `X-Admin-Key` | Revoga API Key imediatamente |
+| `GET /api/v1/auth/me` | `X-API-Key` | Introspecção do tenant, projeto, escopos e cota |
+| `POST /api/v1/datasets` | `datasets:write` | Upload ≤ 25 MB → Parquet ZSTD + `pgvector` (idempotente por SHA-256) |
+| `GET /api/v1/datasets?page&size&q` | `datasets:read` | Lista paginada ou busca semântica (`?q=`) no projeto |
+| `GET /api/v1/datasets/{did}/schema` | `datasets:read` | URN canônico, versão atual e esquema das tabelas/colunas |
+| `DELETE /api/v1/datasets/{did}?purge=bool` | `datasets:write` | Soft-delete + remoção imediata de vetores (ou expurgo físico imediato) |
+| `POST /api/v1/query` | `agent:query` | Consulta 1..5 datasets (explícitos ou `pgvector`) em JSON síncrono ou SSE (`stream: true`) |
+| `GET /api/v1/conversations/{cid}/report.md` | `datasets:read` | Relatório Markdown auditável com URNs e SQL executado |
+| `POST /api/v1/feedback` | `X-API-Key` ou demo | Registra 👍/👎 vinculado ao `trace_id` emitido |
+| `/api/v1/demo/*` | Público (IP limit) | Modo Demo efêmero (≤ 5 MB, 30 min TTL, sem Postgres) |
 
-Em falha, a pergunta é removida do histórico, para a conversa não ficar com um turno órfão.
+Eventos SSE emitidos por `POST /api/v1/query` (`stream: true`): `meta`, `datasets`, `tool`, `chart`, `delta`, `warning`, `done` ou `error`.
 
-## O relatório (`report.md`)
+## 2. Protocolo Google Agent2Agent (A2A)
 
-Um Markdown com o nome do arquivo, a data, o **esquema das tabelas** e, para cada pergunta: a pergunta, a resposta, o aviso de números não verificados (quando houver), a contagem de gráficos e **o SQL usado** em blocos de código. Termina com o aviso de que são respostas geradas por IA e que os números críticos devem ser conferidos. Por isso o relatório serve também como **trilha de auditoria** da análise.
+Para consumo direto por outros agentes e orquestradores, a plataforma expõe:
 
-## A interface (`web/`)
+- **`GET /.well-known/agent.json` (público):** publica o **Agent Card** declarando URL `/a2a`, esquema de autenticação `apiKey` (`X-API-Key`), `streaming: true` e 3 skills (`analyze_dataset`, `describe_schema`, `generate_chart_spec`).
+- **`POST /a2a` (JSON-RPC 2.0 · `agent:query`):**
+  - `message/send`: executa a análise, persiste a Task em `a2a_tasks` e retorna `Task` com 2 Artifacts estruturados (`answer` em texto e `analysis_metadata` em JSON com `datasets_used`, `queries`, `charts`, `grounding`, `trace_id`, `request_id`).
+  - `message/stream`: stream SSE em envelope JSON-RPC 2.0 (`TaskStatusUpdateEvent` e `TaskArtifactUpdateEvent`).
+  - `tasks/get` e `tasks/cancel`: consulta e cancelamento cooperativo de Tasks do próprio projeto (cross-tenant retorna `-32001 TASK_NOT_FOUND`; cancelar task terminal retorna `-32002 TASK_NOT_CANCELABLE`).
+- Um cliente funcional de exemplo está em `examples/a2a_client.py`.
 
-HTML, CSS e JavaScript puros, com o **Chart.js** carregado do cdnjs numa versão fixa (se não carregar, o gráfico mostra um aviso).
+## Contrato único de erros (`X-Request-ID` + `error_id`)
 
-- **Upload por arrastar e soltar** ou por seleção, com os erros do servidor mostrados na hora.
-- **Esquema das tabelas** (nome, linhas e colunas com tipos) logo depois do upload, e um aviso de privacidade: o conteúdo é enviado ao provedor do LLM e os arquivos são apagados em 30 minutos.
-- **Chat com streaming**, usando `fetch` e lendo o corpo aos pedaços.
-- **Chips do que o agente executou**, e a consulta SQL ao passar o mouse no chip "SQL".
-- **Gráficos** de barras, linhas, dispersão e pizza, com cores adaptadas ao tema claro ou escuro.
-- **Aviso de números não verificados** no balão da resposta.
-- **Download do relatório** e o botão **"Nova planilha"**, que apaga a sessão no servidor.
-- O texto do modelo é inserido como texto (nunca como HTML).
+Um único handler global em `app/core/errors.py` padroniza erros REST (`{error, code, error_id, request_id, retryable}`) e converte automaticamente qualquer `AppError` para JSON-RPC 2.0 no `/a2a` (`error.data.{code, error_id, request_id}`), sem nunca vazar stacktraces ou detalhes internos.
+
+## Web Playground v2.0 (`web/`)
+
+HTML, CSS e JS puros + Chart.js (zero etapa de build), com cliente único `apiFetch` (injeta `X-Request-ID`, trata `ApiError` com `error_id`, suporta botão **Parar** via `AbortController` e feedback 👍/👎) e duas abas:
+
+1. **Modo Demo (efêmero · 30 min):** upload arrastando o arquivo, esquema das tabelas, chat SSE, gráficos e download de `analise.md`.
+2. **Playground API / A2A (API Key):** conecta via `X-API-Key`, sobe datasets ≤ 25 MB, faz busca semântica (`pgvector`), permite marcar de 1 a 5 datasets para JOIN (ou deixar em branco para seleção automática), exclui com `?purge=true` e inclui um **Inspetor REST & Google A2A** com snippets `cURL` prontos e link direto para o Agent Card.
