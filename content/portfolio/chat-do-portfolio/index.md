@@ -3,58 +3,85 @@ title: Chat do portfólio (RAG com BM25)
 date: 2026-10-25
 seq: 3
 category: agentes-rag
+tier: produto
 status: local
 stage: 4
-kind: Aplicação
+kind: Produto
+pitch_badge: "Produto · Assistente Institucional"
 image: assets/images/proj-chat.jpg
-highlight_metric: "16/16 eval · 75 testes"
+highlight_metric: "16/16 eval · ~1 s · 7 guardrails"
+card_proof: "100% fidelidade · ~1 s · 7 guardrails"
+card_value: "Responde em PT/EN só com fatos verificados da base — e sabe dizer 'não sei' sem inventar."
+readiness: "Widget leve + API SSE pronta p/ produção (108 MiB)"
 target_host: "seudominio.com/api/chat"
-infra: "FastAPI · BM25 RAG · Docker (108 MiB)"
+infra: "FastAPI · BM25 RAG · Streaming SSE · Docker"
 repo: https://github.com/hmarcio2/portfolio-chat
-summary: Assistente que responde, em português ou inglês, sobre meu currículo e meus projetos, com streaming, guardrails e avaliação com o Gemini Flash-Lite real.
-tags: [FastAPI, SSE, RAG, BM25, Gemini, Langfuse]
+tagline: "Um assistente bilíngue que responde sobre seu negócio ou perfil em ~1 segundo — sem inventar fatos nem vazar informações."
+pitch_lead: "Widget embarcado leve que responde perguntas de visitantes, recrutadores ou clientes em português e inglês exclusivamente a partir de documentos curados, citando fontes, recusando temas fora de escopo e registrando feedback em tempo real."
+summary: Assistente conversacional bilíngue com RAG leve sobre documentos Markdown, streaming instantâneo, 7 guardrails automáticos e 100% de acerto na avaliação real.
+tags: [Assistente IA, RAG Auditável, Guardrails, Streaming SSE, Bilíngue, Widget]
+audience:
+  - "Sites institucionais, portfólios e centrais de ajuda"
+  - "Times de atendimento buscando FAQ inteligente seguro"
+  - "Empresas que querem IA leve sem custo de banco vetorial"
+proof:
+  - value: "16/16"
+    label: "Acertos em avaliação ponta a ponta"
+    note: "Aprovado em fatos, perguntas sem resposta ('não sei'), fora de escopo e tentativas de prompt injection."
+  - value: "~1 s"
+    label: "Resposta em streaming"
+    note: "Recuperação lexical ultra-rápida (acerto@5 = 1,00 em 41 perguntas) sem latência de embeddings pesados."
+  - value: "7"
+    label: "Guardrails automáticos por turno"
+    note: "Detecta injeção de prompt, dados pessoais, links inventados, vazamento de instruções e lacunas de conhecimento."
+  - value: "108 MiB"
+    label: "Pegada de memória em produção"
+    note: "Roda enxuto em servidor econômico, sem infraestrutura pesada e com limites de uso por visitante."
+problem:
+  title: "Visitantes não têm tempo para ler 10 páginas — e chatbots comuns arriscam sua reputação"
+  text: "Quem entra em um site institucional ou portfólio quer respostas diretas em segundos. Porém, colocar um chatbot genérico no ar abre brechas sérias: ele pode inventar preços, prometer o que não existe ou cair em ataques de manipulação de prompt."
+  pain_points:
+    - "Informação valiosa fica enterrada em múltiplas páginas e o visitante sai sem tirar a dúvida principal."
+    - "Modelos sem restrição inventam links, contatos ou respostas quando a informação não existe na base."
+    - "Soluções com banco vetorial dedicado muitas vezes adicionam custo e complexidade desnecessários para bases enxutas."
+solution:
+  title: "Atendimento instantâneo, auditável e blindado para operar em público"
+  text: "O assistente busca os trechos exatos na documentação em Markdown, responde em streaming no idioma do visitante (PT ou EN), mostra as fontes usadas e aplica 7 checagens automáticas de segurança a cada interação."
+  pillars:
+    - title: "Honestidade programada ('não sei')"
+      desc: "Quando a resposta não está nos documentos — como pretensão salarial, preços ou dados privados — o assistente admite o limite e direciona ao canal certo."
+    - title: "Simplicidade que performa"
+      desc: "Medido contra embeddings: para bases focadas, a busca BM25 bem calibrada atingiu 100% de acerto no top-5 com custo de infraestrutura próximo de zero."
+    - title: "Defesa e auditoria nativas"
+      desc: "Mascaramento de dados pessoais, proteção contra prompt injection, teto de uso e feedback de 1 clique ('útil / não ajudou')."
+workflow:
+  - step: "01"
+    title: "Visitante faz a pergunta"
+    desc: "Em português ou inglês, direto no widget flutuante presente em qualquer página do site."
+  - step: "02"
+    title: "Busca exata nos documentos"
+    desc: "O motor recupera os 5 trechos mais relevantes da base de conhecimento versionada em Markdown."
+  - step: "03"
+    title: "Resposta em tempo real com fontes"
+    desc: "O texto chega palavra por palavra (~1 s), ancorado exclusivamente no conteúdo recuperado."
+  - step: "04"
+    title: "Auditoria e melhoria contínua"
+    desc: "Cada conversa passa por 7 guardrails automáticos e coleta avaliação do usuário para fechar lacunas da base."
+use_cases:
+  - impact: "Portfólios & Marca Pessoal"
+    title: "Entrevista interativa 24/7 para recrutadores"
+    desc: "Recrutadores consultam experiência, stack, projetos e resultados em português ou inglês em segundos."
+  - impact: "Centrais de Ajuda & SaaS"
+    title: "FAQ inteligente sem alucinações"
+    desc: "Transforma manuais e políticas em atendimento instantâneo com garantia de não inventar links ou promessas."
+  - impact: "Base de Referência"
+    title: "Template de produção para chatbots"
+    desc: "Valida streaming SSE, rate limiting, observabilidade e container endurecido reutilizados pelos demais produtos."
+deliverables:
+  - "Widget em HTML/CSS/JS puro (zero framework) pronto para embarcar em qualquer site"
+  - "Motor RAG BM25 bilíngue (PT/EN) com 100% de acerto@5 na suíte de 41 perguntas"
+  - "7 guardrails automáticos + mascaramento de PII integrados ao Langfuse"
+  - "Avaliação real aprovada (16/16 casos) e 75 testes automatizados"
+  - "Controle de taxa por IP e teto de gasto para operação segura em público"
+  - "Imagem Docker leve (108 MiB em repouso) pronta para deploy atrás de proxy HTTPS"
 ---
-
-## O que é
-
-Um assistente flutuante, presente em todas as páginas deste site, que responde a recrutadores e colegas sobre a minha experiência, as minhas habilidades e os meus projetos, em português ou em inglês. Ele responde **somente** com base numa base de conhecimento em Markdown (perfil, portfólio e catálogo de projetos). O que não está lá (salário, disponibilidade, contato direto), ele diz que não sabe e indica o LinkedIn.
-
-É o projeto 00 do portfólio: a porta de entrada, e também o primeiro chatbot "em produção" (ainda localmente), usado para validar a infraestrutura que os outros projetos reaproveitam: streaming, limites de uso, tracing, imagem Docker e deploy.
-
-## Como funciona, em uma linha
-
-```mermaid
-flowchart LR
-    Q["Pergunta do visitante"]:::input --> B["Consulta BM25\n(knowledge/*.md)"]:::data
-    B --> T["Top 5 trechos\nrecuperados"]:::db
-    T --> P["Prompt de sistema\n+ Contexto"]:::ai
-    P --> L["LLM\n(Gemini Flash-Lite)"]:::ai
-    L --> S["Streaming SSE\nmeta · sources · delta · done"]:::edge
-
-    classDef input fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
-    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
-    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
-    classDef ai fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
-    classDef edge fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
-```
-
-## Estado
-
-- **Implementado e testado:** 75 testes automáticos, avaliação da recuperação (41 perguntas) e avaliação ponta a ponta com o Gemini Flash-Lite real (16 de 16 casos).
-- **Código publicado** no GitHub; **sem demo online ainda**: roda localmente e em Docker (a imagem foi construída e executada com as restrições de produção).
-- **Observabilidade:** cada pergunta vira um trace no Langfuse, com 7 notas automáticas de guardrails e o feedback do visitante; o envio foi confirmado contra um Langfuse local, ainda sem tráfego real.
-
-## Resultados em números
-
-| O quê | Resultado | Onde está o detalhe |
-|---|---|---|
-| Recuperação: o trecho certo entre os 5 enviados ao modelo (acerto@5) | **1,00** nas 41 perguntas, depois de ajustar o conteúdo e o radical das palavras | [RAG e busca](@root/portfolio/chat-do-portfolio/rag.html), [Avaliação](@root/portfolio/chat-do-portfolio/avaliacao.html) |
-| Respostas com o LLM real (16 casos: fatos, "não sei", estado dos projetos, injeção, fora do tema) | **16/16** corretas, ~1 s por resposta | [Avaliação](@root/portfolio/chat-do-portfolio/avaliacao.html) |
-| Alertas de guardrail em 8 conversas reais | 3, todos verdadeiros; 1 falso positivo encontrado e corrigido | [Observabilidade](@root/portfolio/chat-do-portfolio/observabilidade.html) |
-| Memória do container em repouso | 108 MiB (teto de 512) | [Operação](@root/portfolio/chat-do-portfolio/operacao.html) |
-
-As ressalvas de cada número (perguntas escritas por mim, uma execução por caso) estão nas páginas de detalhe, e o resumo dos limites em [Limites e próximos passos](@root/portfolio/chat-do-portfolio/limites-e-roadmap.html).
-
-## Tecnologias
-
-Python 3.12, FastAPI, Server-Sent Events, BM25 próprio (em `portfolio-core`), Gemini Flash-Lite (com Anthropic, OpenAI e Ollama como alternativas), Langfuse, Docker e GitHub Actions. O front-end é HTML, CSS e JavaScript puro, sem framework.

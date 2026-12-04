@@ -92,19 +92,40 @@ def test_real_content_renders_mermaid_diagrams(tmp_path):
     assert "SFORUM 2024" in home_html and "sforum-2024-poster.jpg" in home_html
     pages_with_mermaid = [
         "index.html",
-        "portfolio/agente-de-planilhas/index.html",
-        "portfolio/chat-do-portfolio/index.html",
+        "portfolio/agente-de-planilhas/documentacao.html",
+        "portfolio/chat-do-portfolio/documentacao.html",
         "portfolio/chat-do-portfolio/arquitetura.html",
         "portfolio/conversor-ocr-markdown/arquitetura.html",
-        "portfolio/observabilidade-langfuse/index.html",
+        "portfolio/observabilidade-langfuse/documentacao.html",
         "portfolio/observabilidade-langfuse/servidor.html",
-        "portfolio/plataforma-docker-cicd/index.html",
+        "portfolio/plataforma-docker-cicd/documentacao.html",
         "portfolio/plataforma-docker-cicd/edge-caddy.html",
-        "portfolio/recomendador-de-filmes/index.html",
+        "portfolio/recomendador-de-filmes/documentacao.html",
     ]
     for rel in pages_with_mermaid:
         html = (tmp_path / rel).read_text(encoding="utf-8")
         assert 'class="language-mermaid"' in html and "classDef " in html, rel
+
+
+def test_real_portfolio_separates_pitch_and_docs_and_groups_tiers(tmp_path):
+    build.build_site(ROOT, tmp_path)
+    listing_html = (tmp_path / "portfolio/index.html").read_text(encoding="utf-8")
+    assert "Produtos &amp; Aplicações de IA" in listing_html
+    assert "Plataforma &amp; Observabilidade" in listing_html
+    assert 'data-tier-group="produto"' in listing_html
+    assert 'data-tier-group="plataforma"' in listing_html
+
+    for project in sorted((ROOT / "content" / "portfolio").iterdir()):
+        if not project.is_dir():
+            continue
+        pitch_html = (tmp_path / "portfolio" / project.name / "index.html").read_text(encoding="utf-8")
+        docs_html = (tmp_path / "portfolio" / project.name / "documentacao.html").read_text(encoding="utf-8")
+        assert 'class="product-page"' in pitch_html
+        assert '<aside class="side">' not in pitch_html
+        assert f"portfolio/{project.name}/documentacao.html" in pitch_html
+        assert "Abrir documentação técnica" in pitch_html
+        assert '<aside class="side">' in docs_html
+        assert "Voltar à apresentação do produto" in docs_html
 
 
 PUBLISHED_REPOS = {"portfolio-core", "portfolio-chat", "portfolio-filmes", "portfolio-planilhas", "portfolio-site",
@@ -250,3 +271,28 @@ def test_helpers():
     assert build.list_path("blog", 1) == "blog/index.html" and build.list_path("blog", 3) == "blog/pagina-3.html"
     assert build.list_path("blog", 2, "papers") == "blog/categoria/papers-pagina-2.html"
     assert build.paginate([], 6) == [[]] and len(build.paginate(list(range(13)), 6)) == 3
+
+
+# ---------- monitoramento ----------
+
+WEBSITE_ID = "0f8fad5b-d9cb-469f-a165-70867728950e"
+
+
+def test_no_tracker_without_website_id(tmp_path, monkeypatch):
+    monkeypatch.delenv("ANALYTICS_WEBSITE_ID", raising=False)
+    for page in build.build_site(ROOT, tmp_path):
+        assert "/_m/script.js" not in (tmp_path / page).read_text(encoding="utf-8"), page
+
+
+def test_tracker_is_on_every_page_when_website_id_is_set(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANALYTICS_WEBSITE_ID", WEBSITE_ID)
+    for page in build.build_site(ROOT, tmp_path):
+        html = (tmp_path / page).read_text(encoding="utf-8")
+        assert html.count('src="/_m/script.js"') == 1 and f'data-website-id="{WEBSITE_ID}"' in html, page
+    assert 'data-umami-event="clique-github"' in (tmp_path / "index.html").read_text(encoding="utf-8")
+
+
+def test_invalid_website_id_stops_the_build(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANALYTICS_WEBSITE_ID", '"><script>')
+    with pytest.raises(build.BuildError):
+        build.build_site(ROOT, tmp_path)

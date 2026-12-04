@@ -36,7 +36,7 @@ images:
 section_titles:
   portfolio: Portfólio
 section_intro:
-  portfolio: "Vitrine de projetos pessoais planejados do papel até a produção: problema, arquitetura, testes, observabilidade e deploy em servidor próprio."
+  portfolio: "Soluções de Inteligência Artificial e engenharia apresentadas como produtos: problema real, proposta de valor, impacto medido e documentação técnica completa a um clique."
 side_all:
   portfolio: Todos os projetos
 noun:
@@ -67,3 +67,9 @@ categories:
     - {slug: documentos, name: Documentos e OCR}
     - {slug: observabilidade, name: Observabilidade}
     - {slug: plataforma, name: Plataforma e Infraestrutura}
+
+# Monitoramento de acessos (Umami, servido pela borda em /_m). Só entra nas páginas quando o build recebe
+# ANALYTICS_WEBSITE_ID (deploy de prod); 'domains' impede que testes locais e o dev sejam contados.
+analytics:
+  script: /_m/script.js
+  domains: "heribertomarcio.tech,www.heribertomarcio.tech"

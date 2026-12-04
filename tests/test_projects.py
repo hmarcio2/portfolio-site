@@ -1,4 +1,4 @@
-"""Projetos do portfólio com documentação em várias páginas (content/portfolio/<projeto>/*.md)."""
+"""Projetos do portfólio: página de pitch do produto (index.md) e documentação técnica separada (content/portfolio/<projeto>/*.md)."""
 
 import re
 import shutil
@@ -47,23 +47,28 @@ def write_project(site: Path, slug: str, docs: dict, *, day="2026-03-01", catego
             f"---\ntitle: {title}\n{order_line}summary: Sobre {title}.\n---\nCorpo de {name}.\n", encoding="utf-8")
 
 
-def test_project_folder_builds_an_overview_and_one_page_per_doc(site):
+def test_project_folder_builds_pitch_and_separate_doc_pages(site):
     write_project(site, "meu-app", {"arquitetura": (2, "Arquitetura"), "api": (3, "API"), "decisoes": (1, "Decisões")})
     out = run(site)
     for name in ("index", "arquitetura", "api", "decisoes"):
         assert (out / "portfolio" / "meu-app" / f"{name}.html").exists()
     assert not (out / "portfolio" / "meu-app.html").exists()
     cards = read(out, "portfolio/index.html")
-    assert 'href="../portfolio/meu-app/index.html"' in cards and "4 páginas de documentação" in cards
+    assert 'href="../portfolio/meu-app/index.html"' in cards
+    assert 'href="../portfolio/meu-app/decisoes.html"' in cards
+    assert "Doc técnica (3)" in cards
+    pitch = read(out, "portfolio/meu-app/index.html")
+    assert 'class="product-page"' in pitch and '<aside class="side">' not in pitch
+    assert 'href="../../portfolio/meu-app/decisoes.html"' in pitch
 
 
 def test_project_docs_are_ordered_by_order_then_name_and_the_sidebar_follows(site):
     write_project(site, "meu-app", {"zeta": (None, "Zeta"), "beta": (2, "Beta"), "alfa": (1, "Alfa"), "outra": (2, "Outra")})
-    html = read(run(site), "portfolio/meu-app/index.html")
+    html = read(run(site), "portfolio/meu-app/alfa.html")
     side = re.search(r'<aside class="side">.*?</aside>', html, re.S).group(0)
     titles = re.findall(r">([^<]+)</a></li>", side)
-    assert titles == ["Visão geral", "Alfa", "Beta", "Outra", "Zeta"]  # sem order vai por último; empate por nome
-    assert "Todos os projetos" in side and 'aria-current="page">Visão geral' in side
+    assert titles == ["Alfa", "Beta", "Outra", "Zeta"]  # sem order vai por último; empate por nome
+    assert "Voltar à apresentação do produto" in side and 'aria-current="page">Alfa' in side
 
 
 def test_doc_page_has_project_sidebar_breadcrumb_and_prev_next(site):
@@ -71,11 +76,11 @@ def test_doc_page_has_project_sidebar_breadcrumb_and_prev_next(site):
     out = run(site)
     html = read(out, "portfolio/meu-app/api.html")
     assert 'aria-current="page">API' in html
-    assert 'href="../../portfolio/meu-app/index.html">Projeto meu-app' in html  # a migalha volta ao projeto
+    assert 'href="../../portfolio/meu-app/index.html">Projeto meu-app' in html  # a migalha volta ao pitch do produto
     assert 'rel="prev"' in html and "Arquitetura" in html and 'rel="next"' in html and "Testes" in html
-    first = read(out, "portfolio/meu-app/index.html")
-    assert 'rel="prev"' not in first and 'rel="next"' in first  # a visão geral só tem "próxima"
-    assert "Documentação completa" in first and "Sobre Arquitetura." in first  # lista as páginas com o resumo
+    first_doc = read(out, "portfolio/meu-app/arquitetura.html")
+    assert 'rel="prev"' in first_doc and "Apresentação do produto" in first_doc and 'rel="next"' in first_doc
+    assert "Capítulos da documentação" in first_doc and "Sobre API." in first_doc
 
 
 def test_internal_links_in_doc_pages_resolve_with_the_deeper_root(site):

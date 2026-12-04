@@ -4,12 +4,15 @@
   {% include "_sidebar.html" %}
   <article class="main-col prose-wrap">
     <p class="crumbs">
-      <a href="{{ root }}{{ sidebar.back.url }}">{{ section_title }}</a> › <a href="{{ root }}{{ category_url }}">{{ category_name }}</a>
-      {% if doc %} › <a href="{{ root }}{{ entry.path }}">{{ entry.title }}</a>{% endif %}
+      <a href="{{ root }}{{ sidebar.all_url or 'portfolio/index.html' }}">{{ section_title }}</a>
+      › <a href="{{ root }}{{ category_url }}">{{ category_name }}</a>
+      › <a href="{{ root }}{{ entry.path }}">{{ entry.title }}</a>
+      › <span>Documentação</span>
     </p>
 
     <header class="project-hero-header" data-reveal>
       <div class="entry-meta-row">
+        <span class="eyebrow-tag">Documentação Técnica</span>
         {% if entry.meta.status %}
         <span class="badge {{ entry.meta.status }}">
           {% if entry.meta.status == "no-ar" %}<span class="live-dot" aria-hidden="true"></span>{% endif %}
@@ -19,23 +22,29 @@
         <span class="muted">
           <time datetime="{{ entry.date.isoformat() }}">{{ entry.date|date_pt }}</time>
           · {{ reading_minutes }} min de leitura
-          {% if not doc %} · {{ entry.pages }} páginas de documentação{% endif %}
+          {% if is_docs_home %} · {{ entry.pages }} páginas técnicas{% endif %}
         </span>
       </div>
 
-      <h1 class="page-title">{{ page_title }}</h1>
+      <h1 class="page-title">{% if is_docs_home %}{{ entry.title }} — {{ page_title }}{% else %}{{ page_title }}{% endif %}</h1>
 
-      {% if not doc and entry.summary %}
+      {% if doc and doc.summary %}
+      <p class="lead project-lead">{{ doc.summary }}</p>
+      {% elif is_docs_home and entry.summary %}
       <p class="lead project-lead">{{ entry.summary }}</p>
       {% endif %}
 
-      {% if not doc and entry.tags %}
+      {% if is_docs_home and entry.tags %}
       <ul class="tags">{% for t in entry.tags %}<li>{{ t }}</li>{% endfor %}</ul>
       {% endif %}
 
       <div class="project-links">
+        <a class="btn glass" href="{{ root }}{{ entry.path }}">
+          <span>← Voltar à apresentação do produto</span>
+        </a>
+
         {% if entry.meta.demo %}
-        <a class="btn primary" data-magnetic href="{{ entry.meta.demo }}" target="_blank" rel="noopener noreferrer">
+        <a class="btn primary" data-magnetic href="{{ entry.meta.demo }}" data-umami-event="clique-demo" data-umami-event-projeto="{{ entry.slug }}" target="_blank" rel="noopener noreferrer">
           <span class="live-dot" aria-hidden="true"></span>
           Abrir Demo no Servidor ↗
         </a>
@@ -47,7 +56,7 @@
         {% endif %}
 
         {% if entry.meta.repo %}
-        <a class="btn glass" href="{{ entry.meta.repo }}" target="_blank" rel="noopener noreferrer">
+        <a class="btn glass" href="{{ entry.meta.repo }}" data-umami-event="clique-repositorio" data-umami-event-projeto="{{ entry.slug }}" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.56 2.56 0 0 0 3.5 1 2.56 2.56 0 0 1 .76-1.61c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.3 4.3 0 0 1 .12-3.18s1-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23a4.3 4.3 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.23 3.22c0 4.61-2.81 5.63-5.48 5.92a2.86 2.86 0 0 1 .82 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5Z"/></svg>
           Código no GitHub
         </a>
@@ -56,13 +65,7 @@
         {% endif %}
       </div>
 
-      {% if not doc %}
-        {% if entry.meta.image %}
-        <div class="project-cover-banner">
-          <img src="{{ root }}{{ entry.meta.image }}" alt="Capa do projeto {{ entry.title }}">
-        </div>
-        {% endif %}
-
+      {% if is_docs_home %}
         {% if entry.meta.highlight_metric or entry.meta.infra or entry.meta.target_host %}
         <dl class="project-specs">
           {% if entry.meta.highlight_metric %}
@@ -123,14 +126,14 @@
 
     <div class="prose">{{ body|safe }}</div>
 
-    {% if not doc and entry.docs %}
-    <section class="doc-list" aria-label="Documentação completa" data-reveal>
+    {% if is_docs_home and entry.docs|length > 1 %}
+    <section class="doc-list" aria-label="Capítulos da documentação técnica" data-reveal>
       <div class="doc-list-head">
-        <h2>Documentação completa</h2>
-        <span class="muted">{{ entry.docs|length }} capítulos técnicos</span>
+        <h2>Capítulos da documentação</h2>
+        <span class="muted">{{ entry.docs|length - 1 }} capítulos técnicos</span>
       </div>
       <ol>
-        {% for d in entry.docs %}
+        {% for d in entry.docs[1:] %}
         <li>
           <a href="{{ root }}{{ d.path }}">
             <strong>{{ d.title }}</strong>

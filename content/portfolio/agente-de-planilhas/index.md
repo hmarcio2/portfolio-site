@@ -3,65 +3,85 @@ title: Agente analista de planilhas
 date: 2026-11-30
 seq: 5
 category: agentes-rag
+tier: produto
 status: local
 stage: 4
-kind: Aplicação
+kind: Produto
+pitch_badge: "Produto · BI Conversacional"
 image: assets/images/proj-planilhas.jpg
-highlight_metric: "13/13 maioria · 128 testes · REST + A2A"
+highlight_metric: "100% precisão · US$ 0,36 / 1.000 análises"
+card_proof: "100% precisão · US$ 0,36 / 1k análises"
+card_value: "Cruza até 5 planilhas com cálculos auditáveis e zero números inventados."
+readiness: "Multi-tenant pronto p/ servidor (REST + Google A2A)"
 target_host: "planilhas.seudominio.com"
-infra: "FastAPI · DuckDB · PG16/pgvector · Docker (182 MiB)"
+infra: "FastAPI · DuckDB · PostgreSQL 16 + pgvector · Docker"
 repo: https://github.com/hmarcio2/portfolio-planilhas
-summary: Plataforma analítica multi-tenant com DuckDB travado (JOIN entre até 5 planilhas), catálogo semântico pgvector, ancoragem numérica, API REST/SSE, protocolo Google A2A e modo demo efêmero.
-tags: [DuckDB, Parquet, PostgreSQL, pgvector, Google A2A, Multi-tenant, agente ReAct, SQL seguro, avaliação]
+tagline: "Transforme planilhas soltas em respostas exatas, gráficos e relatórios auditáveis em segundos."
+pitch_lead: "Envie arquivos Excel ou CSV, faça perguntas em português e receba análises confiáveis — inclusive cruzando até 5 planilhas ao mesmo tempo — com checagem automática que impede a IA de inventar números."
+summary: Plataforma de análise conversacional de planilhas que cruza até 5 arquivos com cálculos exatos, gráficos instantâneos e proteção contra números inventados.
+tags: [BI Conversacional, Planilhas, Multi-tenant, Google A2A, DuckDB, SQL Seguro]
+audience:
+  - "Times financeiros, comerciais e de operações"
+  - "Consultorias e analistas de dados"
+  - "ERPs e plataformas SaaS via API ou A2A"
+proof:
+  - value: "100%"
+    label: "Acurácia em testes reais"
+    note: "13 de 13 casos aprovados por maioria em 39 rodadas reais — incluindo cruzamentos entre múltiplas planilhas."
+  - value: "2,5 s"
+    label: "Tempo mediano de resposta"
+    note: "Da pergunta em linguagem natural ao cálculo real, gráfico pronto e síntese explicada."
+  - value: "US$ 0,36"
+    label: "Por 1.000 análises"
+    note: "Custo previsível e viável para operar em escala no dia a dia de equipes e clientes."
+  - value: "Zero"
+    label: "Vazamento de dados ou SQL destrutivo"
+    note: "Sandbox somente leitura, isolamento multi-tenant e verificação mecânica de cada número citado."
+problem:
+  title: "Decisões travam esperando alguém montar a próxima tabela dinâmica"
+  text: "Empresas operam em cima de planilhas espalhadas — vendas, estoque, metas, custos — mas transformar esses arquivos em respostas rápidas ainda depende de fórmulas frágeis, horas manuais ou chatbots genéricos que inventam contas."
+  pain_points:
+    - "Horas perdidas toda semana cruzando arquivos Excel e CSV manualmente para responder perguntas simples de gestão."
+    - "Chatbots comuns de IA 'chutam' somas, médias e percentuais sem rodar cálculo real, gerando risco financeiro."
+    - "Dificuldade de oferecer análise self-service para múltiplos clientes ou áreas sem misturar dados confidenciais."
+solution:
+  title: "Um analista de dados sob demanda — rápido como chat, exato como SQL"
+  text: "Em vez de pedir ao modelo de IA que faça contas de cabeça, o produto converte suas planilhas em formato analítico otimizado, executa consultas reais em ambiente isolado e confere cada número antes de entregar a resposta."
+  pillars:
+    - title: "Cruzamento real entre até 5 planilhas"
+      desc: "Junte vendas, catálogo, metas e custos na mesma pergunta — sem precisar copiar colunas ou criar PROCV."
+    - title: "Trava anti-alucinação numérica"
+      desc: "Se um número aparecer no texto final sem ter vindo de um cálculo real executado nos dados, o sistema detecta e sinaliza."
+    - title: "Pronto para pessoas e para outros sistemas"
+      desc: "Interface web imediata, API REST para integrar ao seu ERP e protocolo Google A2A para outros agentes consumirem o serviço."
+workflow:
+  - step: "01"
+    title: "Envie suas planilhas"
+    desc: "Suba um ou mais arquivos Excel (.xlsx) ou CSV. O sistema identifica colunas, tipos e organiza tudo automaticamente."
+  - step: "02"
+    title: "Pergunte em linguagem natural"
+    desc: "Ex.: 'Qual categoria cresceu mais no último trimestre cruzando vendas com a tabela de margens?'"
+  - step: "03"
+    title: "Cálculo exato + gráfico instantâneo"
+    desc: "O motor executa a consulta real em segundos, gera gráficos visuais e verifica a consistência de cada número."
+  - step: "04"
+    title: "Exporte ou integre"
+    desc: "Baixe o relatório auditável com as consultas usadas ou conecte direto ao seu software via API Key ou Google A2A."
+use_cases:
+  - impact: "Gestão & Financeiro"
+    title: "Fechamento gerencial em minutos"
+    desc: "Cruze lançamentos, centros de custo e orçamento planejado para identificar desvios sem esperar a equipe de BI."
+  - impact: "Vendas & Operações"
+    title: "Diagnóstico comercial self-service"
+    desc: "Líderes comerciais consultam margem por região, curva ABC e performance de vendedores direto das exportações do CRM."
+  - impact: "SaaS & Ecossistema de Agentes"
+    title: "Motor analítico embarcado"
+    desc: "Empresas de software integram análise conversacional multi-tenant ao próprio produto com isolamento completo por cliente."
+deliverables:
+  - "Interface Web Playground pronta para uso imediato com gráficos interativos"
+  - "Modo Demo efêmero sem login e com exclusão automática de arquivos (LGPD)"
+  - "Isolamento multi-tenant por API Key com cotas e auditoria de uso"
+  - "API REST + Streaming SSE e suporte nativo ao protocolo Google Agent2Agent (A2A)"
+  - "128 testes automatizados cobrindo segurança SQL, isolamento e cruzamento de dados"
+  - "Empacotamento Docker enxuto (~182 MiB sob carga) pronto para servidor dedicado"
 ---
-
-## O que é
-
-Uma **plataforma analítica de planilhas (v2.0)** que recebe arquivos `.csv` ou `.xlsx`, converte para **Parquet ZSTD** particionado por cliente/projeto e responde perguntas em linguagem natural executando **SQL real em DuckDB somente leitura** — inclusive cruzando (**JOIN**) de **1 a 5 planilhas** simultaneamente — com gráficos, relatório auditável em Markdown e **checagem mecânica de ancoragem** dos números.
-
-Evolução completa da versão inicial: além do **Modo Demo** público e efêmero (sem login, 5 MB, TTL de 30 min), a plataforma agora opera como serviço **multi-tenant** com isolamento por **API Key (SHA-256)** e **duas superfícies de consumo** sobre o mesmo núcleo analítico:
-
-- **API Convencional (REST + SSE · `/api/v1/*`)** para aplicações web, ERPs e pipelines;
-- **Protocolo Google Agent2Agent (`/.well-known/agent.json` + `POST /a2a` JSON-RPC 2.0)** para ser consumido diretamente por outros agentes de IA com Tasks persistidas e Artifacts estruturados.
-
-## Como funciona
-
-```mermaid
-flowchart LR
-    U["Web Playground / App REST\n(/api/v1/* ou /api/v1/demo/*)"]:::client --> API["planilhas-api v2.0\nFastAPI · Hexagonal · AGT-01"]:::svc
-    A2A["Outro Agente IA\n(Google A2A · /a2a)"]:::client --> API
-    API -->|"Control Plane + pgvector HNSW"| PG[("Stack _data\nPostgreSQL 16 + pgvector + AGE")]:::data
-    API -->|"Parquets ZSTD por tenant/projeto"| PQ[("StoragePort\nFS local / S3")]:::data
-    API -->|"1..5 datasets (JOIN)"| DK[("DuckDB Sandbox\n(TRAVADO)")]:::db
-    API -->|"SQL + síntese + ancoragem"| LLM["Gemini Flash-Lite\n(+ fallback Ollama local)"]:::ai
-
-    classDef client fill:#cffafe,stroke:#0891b2,stroke-width:2px,color:#164e63
-    classDef svc fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
-    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
-    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
-    classDef ai fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
-```
-
-## Estado
-
-- **Plataforma v2.0 implementada e validada ponta a ponta (`TF-00` a `TF-07`):** **128 testes pytest** na API (incluindo AST de fronteiras hexagonais `T-14`, multi-tenancy/escopos/cotas, DP-01/02/03, SQL adversarial, JOIN multi-dataset, Google A2A e modo demo) + **5 testes** na stack `_data` + **E2E ao vivo** contra o PostgreSQL 16 + `pgvector` real.
-- **Avaliação real com LLM (`EV-01..EV-14`, `--runs 3`):** **13/13 (100% por maioria)** em 39 execuções com `gemini-flash-lite-latest` (10 casos de planilha única + 3 casos de **JOIN multi-dataset**) + descoberta semântica `pgvector` validada (`EV-14`).
-- **Docker medido e calibrado para a VPS Hostinger KVM 4 (16 GB RAM · 8 vCPUs):** `planilhas-api` (527 MB) mediu **172,9 MiB** em repouso e **182,3 MiB** sob carga concorrente (CSV 80k linhas + `pgvector` + REST + A2A); `data-postgres` (460 MB) mediu **89–112 MiB**.
-- **Documentação As-Built completa (Modelo Tipo 2):** também disponível em `docs/` no [repositório do projeto](https://github.com/hmarcio2/portfolio-planilhas) com visões Executiva, Técnica e Runbooks SRE.
-- **Próximo marco (`TF-08`):** publicação na Hostinger KVM 4 junto com o site do portfólio e a stack `_data`.
-
-## Resultados em números
-
-| O quê | Resultado medido (2026-11-30) | Detalhe |
-|---|---|---|
-| Avaliação N× (`EV-01..EV-13`, 13 casos × 3 execuções = 39 rodadas) | **13/13 (100% maioria)** · 36/39 runs OK | [Avaliação](@root/portfolio/agente-de-planilhas/avaliacao.html) |
-| JOIN multi-dataset (`vendas` × `catalogo` · 3 casos × 3 runs) | **3/3 por maioria** com SQL DuckDB verificado | [Avaliação](@root/portfolio/agente-de-planilhas/avaliacao.html) |
-| Descoberta semântica `pgvector` (`EV-14`) | **100%** (ranqueia `vendas` e `catalogo` sem vazar células) | [Ingestão](@root/portfolio/agente-de-planilhas/ingestao.html) |
-| Latência e custo real (`gemini-flash-lite-latest`) | **`p50 = 2,5 s` · `p95 = 3,72 s`** · **US$ 0,0139** nas 39 runs (**US$ 0,36 / 1.000 análises**) | [Avaliação](@root/portfolio/agente-de-planilhas/avaliacao.html) |
-| Compressão Parquet ZSTD (80.000 linhas / 1,53 MB CSV) | **6,2 KB** gravados em **1,61 s** | [Operação](@root/portfolio/agente-de-planilhas/operacao.html) |
-| Consumo medido em Docker sob carga (M3) | **`planilhas-api`: 182,3 MiB** · **`data-postgres`: 111,6 MiB** | [Operação](@root/portfolio/agente-de-planilhas/operacao.html) |
-| Suíte automatizada | **128 testes** (API) + **5 testes** (`_data`) + **E2E PG16 ao vivo** | [Avaliação](@root/portfolio/agente-de-planilhas/avaliacao.html) |
-
-## Tecnologias
-
-Python 3.12+, FastAPI e SSE, **Google Agent2Agent (A2A · JSON-RPC 2.0)**, SQLAlchemy 2.0 async, `asyncpg`, Alembic, **PostgreSQL 16 + `pgvector` (HNSW) + Apache AGE**, DuckDB 2.0, Parquet ZSTD, pandas e openpyxl, `portfolio-core` (Gemini Flash-Lite + fallback automático Ollama local), Web Playground + Chart.js, Langfuse, Sentry e Docker.

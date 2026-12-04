@@ -82,6 +82,23 @@ O card do projeto passa a mostrar "N páginas de documentação". Um projeto con
 
 `python -m pytest` (na raiz do workspace) testa o gerador e confere que todos os links internos do site real resolvem.
 
+## Publicar o site: `develop` e `prod`
+
+| Branch | Vai para | Monitoramento |
+|---|---|---|
+| `develop` (padrão, onde se trabalha) | `dev.heribertomarcio.tech`, com senha e fora dos buscadores | não conta acessos |
+| `prod` | `heribertomarcio.tech` | Umami |
+
+O push dispara `.github/workflows/deploy.yml`: testes, `build.py` e envio dos arquivos para a VPS, onde o Caddy os serve
+(não há contêiner do site em produção; o `Dockerfile` fica para o CI e para uso local). O deploy fica desligado até a
+variável `DEPLOY_ENABLED=true`; o passo a passo da VPS está no README do `portfolio-edge`.
+
+Promover o que foi aprovado no dev:
+
+```powershell
+git switch prod; git merge --ff-only develop; git push; git switch develop
+```
+
 ## Como as peças se encaixam
 
 ```

@@ -7,9 +7,9 @@ Lê o conteúdo em Markdown (``content/``), aplica os templates (``templates/``)
     content/blog/*.md                          -> blog/index.html (cards paginados, do mais recente ao mais antigo),
                                                   uma página por artigo e uma página por categoria
     content/portfolio/*.md                     -> portfolio/index.html (cards paginados) e uma página por projeto
-    content/portfolio/<projeto>/index.md       -> projeto com documentação em várias páginas: index.md é a visão geral
-    content/portfolio/<projeto>/<pagina>.md       e cada outro .md é uma página da documentação (``order`` define a ordem),
-                                                  com barra lateral própria do projeto
+    content/portfolio/<projeto>/index.md       -> página de apresentação do produto (pitch de venda)
+    content/portfolio/<projeto>/<pagina>.md       e cada outro .md é uma página da documentação técnica (``order`` define a ordem),
+                                                  acessível a partir do pitch com barra lateral própria de docs
     content/roadmap.md                         -> portfolio/roadmap.html (projetos planejados)
 
 Cada ``.md`` começa com um cabeçalho YAML (title, date, category, summary...). Veja o README para publicar um artigo
@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import re
 import shutil
 import sys
@@ -42,6 +43,7 @@ SECTIONS = ("portfolio",)
 REQUIRED = ("title", "date", "category", "summary")
 _FRONT = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?", re.DOTALL)
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+_UUID = re.compile(r"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", re.IGNORECASE)
 
 
 class BuildError(Exception):
@@ -92,8 +94,19 @@ class Entry:
         return max(1, math.ceil(words / 200))
 
     @property
-    def pages(self) -> int:        # visão geral + páginas de documentação
-        return 1 + len(self.docs)
+    def docs_url(self) -> str | None:
+        return self.docs[0].path if self.docs else None
+
+    @property
+    def tier(self) -> str:
+        raw = self.meta.get("tier")
+        if raw in ("produto", "plataforma"):
+            return str(raw)
+        return "plataforma" if self.category in {"plataforma", "observabilidade"} else "produto"
+
+    @property
+    def pages(self) -> int:        # páginas de documentação técnica
+        return len(self.docs) if self.docs else 1
 
     @property
     def stage_num(self) -> int:
@@ -132,6 +145,19 @@ def load_site(content: Path) -> dict:
         if key not in cfg:
             raise BuildError(f"content/site.yml: falta a chave '{key}'")
     return cfg
+
+
+def analytics_id(cfg: dict) -> str:
+    """Website ID do Umami, vindo de ANALYTICS_WEBSITE_ID. Vazio (local e develop) = páginas sem monitoramento."""
+    value = os.environ.get("ANALYTICS_WEBSITE_ID", "").strip()
+    if not value:
+        return ""
+    if not _UUID.match(value):
+        raise BuildError("ANALYTICS_WEBSITE_ID: use o Website ID do Umami (formato 00000000-0000-0000-0000-000000000000)")
+    settings = cfg.get("analytics") or {}
+    if not settings.get("script") or not settings.get("domains"):
+        raise BuildError("content/site.yml: 'analytics' precisa das chaves 'script' e 'domains'")
+    return value
 
 
 def load_docs(folder: Path, project: str, section: str) -> list[DocPage]:
@@ -230,7 +256,7 @@ class Builder:
         self.env = Environment(loader=FileSystemLoader(str(templates)), autoescape=select_autoescape(["html"]),
                                trim_blocks=True, lstrip_blocks=True)
         self.env.filters["date_pt"] = fmt_date
-        self.env.globals.update(cat_name=self.cat_name, list_path=list_path)
+        self.env.globals.update(cat_name=self.cat_name, list_path=list_path, analytics_id=analytics_id(self.cfg))
         self.written: list[str] = []
 
     # -- utilidades --
@@ -295,10 +321,13 @@ class Builder:
         except yaml.YAMLError as exc:
             raise BuildError(f"content/curriculo.yml: YAML inválido ({exc})") from None
         total_doc_pages = sum(e.pages for e in self.entries["portfolio"])
+        products_only = [e for e in self.entries["portfolio"] if e.tier == "produto"]
+        featured_projects = products_only[:3] if len(products_only) >= 3 else self.entries["portfolio"][:3]
         self.render("home.html", "index.html", section="home", title=self.cfg["name"],
                     description=self.cfg.get("description", ""), about=self.md(about_text, ""), cv=cv,
-                    latest_projects=self.entries["portfolio"][:3],
+                    latest_projects=featured_projects,
                     counts={s: len(self.entries[s]) for s in SECTIONS},
+                    product_count=len(products_only),
                     total_doc_pages=total_doc_pages)
 
     def listings(self, section: str) -> None:
@@ -321,11 +350,33 @@ class Builder:
             pages = paginate(items, size)
             for n, chunk in enumerate(pages, 1):
                 title = self.cfg["section_titles"][section] if category is None else self.cat_name(section, category)
+                product_groups = None
+                if section == "portfolio" and category is None and len(pages) == 1:
+                    prods = [e for e in chunk if e.tier == "produto"]
+                    infra = [e for e in chunk if e.tier == "plataforma"]
+                    if prods and infra:
+                        product_groups = [
+                            {
+                                "key": "produto",
+                                "eyebrow": "Produtos & Soluções de IA",
+                                "title": "Produtos & Aplicações de IA",
+                                "desc": "Soluções prontas para resolver dores reais de negócio e de usuário — apresentadas pela proposta de valor, com documentação técnica completa a um clique.",
+                                "entries": prods,
+                            },
+                            {
+                                "key": "plataforma",
+                                "eyebrow": "Engenharia & Infraestrutura",
+                                "title": "Plataforma & Observabilidade",
+                                "desc": "A base compartilhada que sustenta os produtos em produção: monitoramento contínuo de LLMs, segurança, containers endurecidos e entrega automatizada.",
+                                "entries": infra,
+                            },
+                        ]
                 self.render(
                     "listing.html", list_path(section, n, category), section=section,
                     title=title if n == 1 else f"{title}: página {n}", heading=title,
                     intro=self.cfg["section_intro"][section] if category is None else None,
                     cards=chunk,
+                    product_groups=product_groups,
                     sidebar=self.sidebar(section, category=category),
                     pagination=[{"n": i, "url": list_path(section, i, category), "current": i == n} for i in range(1, len(pages) + 1)],
                     prev_url=list_path(section, n - 1, category) if n > 1 else None,
@@ -353,31 +404,68 @@ class Builder:
             sidebar=self.sidebar(e.section, entry=e), section_title=self.cfg["section_titles"][e.section],
         )
 
-    def project_sidebar(self, e: Entry, current: DocPage | None) -> dict:
-        """Barra lateral de um projeto em pasta: as páginas da documentação dele, em ordem."""
-        pages = [{"title": d.title, "url": d.path, "current": current is d} for d in e.docs]
-        return {"section": "portfolio", "title": e.title, "home_url": e.path, "home_label": OVERVIEW_LABEL,
-                "groups": [], "extra": pages, "current_home": current is None, "back": {
-                    "title": "Todos os projetos", "url": list_path("portfolio", 1)}}
+    def project_sidebar(self, e: Entry, current: DocPage) -> dict:
+        """Barra lateral da documentação técnica de um projeto em pasta."""
+        first = e.docs[0]
+        rest = [{"title": d.title, "url": d.path, "current": current is d} for d in e.docs[1:]]
+        return {
+            "section": "portfolio",
+            "title": f"Documentação · {e.title}",
+            "home_url": first.path,
+            "home_label": first.title,
+            "groups": [],
+            "extra": rest,
+            "current_home": current is first,
+            "back": {"title": "Voltar à apresentação do produto", "url": e.path},
+            "all_url": list_path("portfolio", 1),
+        }
 
     def project_pages(self, e: Entry) -> None:
-        """Visão geral (index.md) e cada página da documentação de um projeto em pasta."""
+        """Página de pitch do produto (index.md) e cada página da documentação técnica separada."""
         ordered = self.entries[e.section]
         i = ordered.index(e)
-        sequence: list[tuple[str, str, DocPage | None]] = [(OVERVIEW_LABEL, e.path, None)] + [(d.title, d.path, d) for d in e.docs]
+
+        # 1. Página principal do projeto: Pitch de Produto (sem sidebar de documentação)
+        pitch_root = "../" * e.path.count("/")
+        pitch_html, pitch_toc = self.md_toc(e.body, pitch_root)
+        related = [p for p in ordered if p.slug != e.slug and p.tier == e.tier][:3]
+        if len(related) < 2:
+            related = [p for p in ordered if p.slug != e.slug][:3]
+        self.render(
+            "product.html", e.path, section="portfolio", title=e.title,
+            description=e.summary, entry=e, doc=None, page_title=e.title,
+            body=pitch_html, toc=pitch_toc if len(pitch_toc) >= 3 else [],
+            category_name=self.cat_name(e.section, e.category),
+            category_url=list_path(e.section, 1, e.category),
+            section_title=self.cfg["section_titles"][e.section],
+            all_url=list_path("portfolio", 1),
+            docs_url=e.docs_url,
+            reading_minutes=max(1, math.ceil(len(e.body.split()) / 200)),
+            newer=ordered[i - 1] if i > 0 else None,
+            older=ordered[i + 1] if i + 1 < len(ordered) else None,
+            related_projects=related,
+        )
+
+        # 2. Documentação técnica do projeto (área dedicada com sidebar)
+        sequence = [(d.title, d.path, d) for d in e.docs]
         for n, (title, path, doc) in enumerate(sequence):
             depth_root = "../" * path.count("/")
-            body = e.body if doc is None else doc.body
-            html, toc = self.md_toc(body, depth_root)
+            html, toc = self.md_toc(doc.body, depth_root)
+            is_docs_home = (n == 0)
             self.render(
-                "project.html", path, section="portfolio", title=e.title if doc is None else f"{title} · {e.title}",
-                description=e.summary if doc is None else (doc.summary or e.summary), entry=e, doc=doc, page_title=e.title if doc is None else title,
-                body=html, toc=toc if len(toc) >= 3 else [], category_name=self.cat_name(e.section, e.category),
-                category_url=list_path(e.section, 1, e.category), section_title=self.cfg["section_titles"][e.section],
-                prev_page=({"title": sequence[n - 1][0], "url": sequence[n - 1][1]} if n > 0 else None),
+                "project.html", path, section="portfolio",
+                title=f"{title} · {e.title}",
+                description=doc.summary or e.summary,
+                entry=e, doc=doc, page_title=title, is_docs_home=is_docs_home,
+                body=html, toc=toc if len(toc) >= 3 else [],
+                category_name=self.cat_name(e.section, e.category),
+                category_url=list_path(e.section, 1, e.category),
+                section_title=self.cfg["section_titles"][e.section],
+                prev_page=({"title": sequence[n - 1][0], "url": sequence[n - 1][1]} if n > 0 else {"title": "Apresentação do produto", "url": e.path}),
                 next_page=({"title": sequence[n + 1][0], "url": sequence[n + 1][1]} if n + 1 < len(sequence) else None),
-                sidebar=self.project_sidebar(e, doc), reading_minutes=(e.minutes if doc is None else doc.minutes),
-                newer=ordered[i - 1] if i > 0 and doc is None else None, older=ordered[i + 1] if i + 1 < len(ordered) and doc is None else None,
+                sidebar=self.project_sidebar(e, doc),
+                reading_minutes=doc.minutes,
+                newer=None, older=None,
             )
 
     def roadmap(self) -> None:

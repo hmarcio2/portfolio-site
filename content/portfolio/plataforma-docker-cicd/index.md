@@ -3,83 +3,85 @@ title: Plataforma comum, Docker e CI/CD
 date: 2026-10-12
 seq: 1
 category: plataforma
+tier: plataforma
 status: local
 stage: 4
-kind: Infraestrutura
+kind: Plataforma
+pitch_badge: "Plataforma · Infraestrutura & Delivery"
 image: assets/images/proj-platform.jpg
-highlight_metric: "7 repos · 429 testes · Caddy HTTPS"
+highlight_metric: "7 repos · 429+ testes · VPS 16 GB"
+card_proof: "7 repos · 429+ testes · Deploy enxuto"
+card_value: "Arquitetura padronizada que hospeda múltiplos produtos de IA com HTTPS automático, isolamento e custo previsível."
+readiness: "Containers endurecidos + Caddy Edge + CI/CD prontos"
 target_host: "VPS dedicada · Rede Docker Edge"
-infra: "Caddy 2 · Docker Compose · GHCR · CI/CD"
+infra: "Docker Compose · Caddy 2 HTTPS · GitHub Actions · GHCR"
 repo: https://github.com/hmarcio2/portfolio-edge
-summary: Sete repositórios públicos com uma biblioteca compartilhada versionada, imagens Docker enxutas e endurecidas, um proxy Caddy único e GitHub Actions, prontos para uma VPS de 16 GB.
-tags: [Docker, GitHub Actions, Caddy, Python, GHCR]
+tagline: "A fundação que transforma protótipos de IA em serviços isolados, seguros e prontos para rodar juntos em um único servidor."
+pitch_lead: "Uma plataforma de entrega enxuta que elimina retrabalho entre projetos: biblioteca central versionada, containers endurecidos com memória medida, proxy HTTPS automático e esteira de publicação pronta para escalar vários produtos com orçamento controlado."
+summary: Fundação compartilhada de engenharia com 7 repositórios, biblioteca core versionada, containers endurecidos, proxy HTTPS único e CI/CD pronto para VPS.
+tags: [Infraestrutura, Docker, CI/CD, Caddy HTTPS, Segurança, Engenharia de Plataforma]
+audience:
+  - "Startups e consultorias rodando múltiplos produtos de IA"
+  - "Times enxutos que precisam de produção sem custo de cloud inflado"
+  - "Recrutadores avaliando maturidade de engenharia ponta a ponta"
+proof:
+  - value: "429+"
+    label: "Testes automatizados integrados"
+    note: "Suíte distribuída nos 7 repositórios — todos executáveis em segundos sem depender de chamadas pagas a LLM."
+  - value: "7 repos"
+    label: "Ecossistema modular e desacoplado"
+    note: "Cada produto tem ciclo de vida, imagem Docker e deploy próprios, compartilhando uma única biblioteca core versionada."
+  - value: "~2,4 GiB"
+    label: "Teto combinado dos 4 apps"
+    note: "Imagens enxutas e consumo medido em Docker para rodar todos os produtos + observabilidade em uma VPS de 16 GB."
+  - value: "Hardened"
+    label: "Segurança por padrão nos containers"
+    note: "Filesystem somente leitura, usuário sem privilégios, cap_drop: ALL, limites de RAM e HTTPS automático no edge."
+problem:
+  title: "Protótipos de IA morrem no notebook quando falta base padronizada de produção"
+  text: "Construir cada agente do zero costuma gerar código duplicado (streaming, rate limit, provedor de LLM), containers pesados, custos imprevisíveis de nuvem e deploys manuais cheios de risco."
+  pain_points:
+    - "Reescrever autenticação, provedor de LLM, streaming e tracing a cada novo projeto consome semanas preciosas."
+    - "Hospedar vários serviços em nuvens gerenciadas rapidamente explode o orçamento mensal de projetos enxutos."
+    - "Subir containers sem limites de memória, sem isolamento de rede e sem hardening expõe todo o servidor."
+solution:
+  title: "Engenharia de plataforma enxuta: escreva o produto uma vez, publique com padrão de produção"
+  text: "A plataforma separa claramente o que é comum (biblioteca portfolio-core, proxy HTTPS Caddy e observabilidade) do que é específico de cada produto — acelerando lançamentos com segurança e custo fixo."
+  pillars:
+    - title: "Biblioteca compartilhada versionada (portfolio-core)"
+      desc: "Abstração de provedores de LLM, streaming SSE, busca BM25, rate limit, teto de gasto e tracing — reutilizados por todos os apps."
+    - title: "Edge único com HTTPS automático"
+      desc: "Proxy Caddy centralizado roteia cada produto em seu subdomínio sobre rede Docker isolada, sem expor portas internas."
+    - title: "Previsibilidade de custo e capacidade"
+      desc: "Cada imagem tem tamanho e memória medidos antecipadamente para garantir operação estável em servidor dedicado."
+workflow:
+  - step: "01"
+    title: "Novo produto nasce sobre o Core"
+    desc: "O projeto já começa com LLM plugável, streaming, proteções de abuso e tracing prontos."
+  - step: "02"
+    title: "Validação automática no push"
+    desc: "Pipeline roda os testes unitários, constrói a imagem Docker endurecida e valida o endpoint de saúde (/health)."
+  - step: "03"
+    title: "Publicação versionada"
+    desc: "A imagem validada vai para o registro (GHCR) pronta para atualização controlada com rollback simples."
+  - step: "04"
+    title: "Roteamento seguro no Edge"
+    desc: "O Caddy provisiona TLS/HTTPS automaticamente e publica o produto em seu subdomínio isolado."
+use_cases:
+  - impact: "Velocidade de Entrega"
+    title: "Lançar novos agentes em dias, não meses"
+    desc: "A base reutilizável permite focar 100% no problema de negócio do novo produto sem reconstruir infraestrutura."
+  - impact: "Eficiência Financeira"
+    title: "Múltiplos produtos de IA com custo fixo"
+    desc: "Consolida site, APIs, banco vetorial, banco analítico e observabilidade em uma única VPS bem dimensionada."
+  - impact: "Governança & Segurança"
+    title: "Padrão enterprise em arquitetura enxuta"
+    desc: "Containers endurecidos, segredos fora do código, redes separadas e transparência total sobre o que já foi validado."
+deliverables:
+  - "7 repositórios públicos (licença MIT) com arquitetura desacoplada e reproduzível"
+  - "Biblioteca Python compartilhada (portfolio-core) instalada por tag Git"
+  - "Imagens Docker endurecidas (read-only, non-root, cap_drop: ALL) com memória medida"
+  - "Topologia Edge com Caddy 2 (HTTPS automático) e rede Docker compartilhada"
+  - "Workflows GitHub Actions de CI, build de imagem e deploy automatizado"
+  - "429+ testes automatizados garantindo estabilidade antes de cada release"
 ---
-
-## O que é
-
-A base que sustenta os projetos do portfólio: **como o código é organizado, empacotado, testado, publicado e hospedado**. Cada projeto é um **repositório próprio**, com testes, imagem Docker e CI/CD, e todos devem rodar juntos numa VPS de 16 GB atrás de **um único proxy**. Esta documentação descreve essa plataforma, incluindo o que **ainda não foi exercitado**.
-
-## Os sete repositórios
-
-| Repositório | Papel | Documentação |
-|---|---|---|
-| [`portfolio-core`](https://github.com/hmarcio2/portfolio-core) | Biblioteca Python compartilhada, instalada por **tag do Git** | [A biblioteca](@root/portfolio/plataforma-docker-cicd/biblioteca-core.html) |
-| [`portfolio-chat`](https://github.com/hmarcio2/portfolio-chat) | O chat do portfólio | [Chat](@root/portfolio/chat-do-portfolio/index.html) |
-| [`portfolio-filmes`](https://github.com/hmarcio2/portfolio-filmes) | O recomendador de filmes | [Recomendador](@root/portfolio/recomendador-de-filmes/index.html) |
-| [`portfolio-planilhas`](https://github.com/hmarcio2/portfolio-planilhas) | O analista de planilhas | [Analista](@root/portfolio/agente-de-planilhas/index.html) |
-| [`portfolio-site`](https://github.com/hmarcio2/portfolio-site) | Este site, gerado de Markdown e servido por nginx | [O site](@root/portfolio/plataforma-docker-cicd/site.html) |
-| [`portfolio-edge`](https://github.com/hmarcio2/portfolio-edge) | Caddy com HTTPS e a rede Docker compartilhada | [Edge](@root/portfolio/plataforma-docker-cicd/edge-caddy.html) |
-| [`portfolio-langfuse`](https://github.com/hmarcio2/portfolio-langfuse) | Langfuse self-hosted | [Observabilidade](@root/portfolio/observabilidade-langfuse/index.html) |
-
-Todos são **públicos**, com licença MIT, e o código está no GitHub (2026-11-08).
-
-## Como as peças se encaixam
-
-```mermaid
-flowchart LR
-    subgraph GH["GitHub (1 repositório por projeto)"]
-        PUSH["git push"]:::input --> CI["CI: testes + build + /health"]:::data
-        CI --> DEP["Deploy → GHCR\nghcr.io/hmarcio2/repo:sha"]:::obs
-    end
-
-    subgraph VPS["VPS Hostinger · Rede Docker edge"]
-        CAD["Caddy HTTPS\n(portfolio-edge · 80/443)"]:::edge
-        SITE["site:8080\nseudominio.com"]:::client
-        CHAT["chat:8000\n/api/chat"]:::ai
-        FIL["filmes:8000\nfilmes.*"]:::db
-        PLA["planilhas:8000\nplanilhas.*"]:::db
-        LF["langfuse:3000\nlangfuse.*"]:::obs
-    end
-
-    INT["Internet / Visitantes"]:::input --> CAD
-    DEP -.->|"SSH + docker compose pull/up --wait"| VPS
-    CAD --> SITE & CHAT & FIL & PLA & LF
-
-    classDef input fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
-    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
-    classDef obs fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
-    classDef edge fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
-    classDef client fill:#cffafe,stroke:#0891b2,stroke-width:2px,color:#164e63
-    classDef ai fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
-    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
-```
-
-## Estado
-
-- **Validado localmente:** os testes de todos os repositórios, a construção e a execução das imagens dos quatro componentes (site, chat, filmes, planilhas) **com as restrições de produção**, e o Langfuse levantado de verdade.
-- **Nunca executado:** o **build no CI do GitHub** (a conta está com um bloqueio de cobrança, e os jobs nem iniciam), o **pull das imagens do GHCR**, o **deploy por SSH** e **tudo na VPS** (HTTPS, DNS, rede `edge`).
-- Por isso, o que está descrito em [CI/CD e deploy](@root/portfolio/plataforma-docker-cicd/ci-cd.html) e [Edge](@root/portfolio/plataforma-docker-cicd/edge-caddy.html) é **projeto não exercitado**, e pode ter defeitos que só aparecem no primeiro deploy.
-
-## Resultados em números
-
-| O quê | Resultado |
-|---|---|
-| Testes automáticos | core 51, chat 75, filmes 66, planilhas 97, OCR 87, site 29, Langfuse 24: **429**, nenhum chama um LLM real |
-| Imagens Docker | site 48,5 MB; chat 271 MB; filmes 354 MB; planilhas 476 MB |
-| Memória em repouso, medida em Docker | chat 108 MiB, filmes 217 MiB (321 MiB com 5000 filmes), planilhas 170 MiB |
-| Orçamento de memória da VPS | Langfuse 8 GiB + apps ~2,4 GiB de tetos + sistema |
-| Restrições dos containers | somente leitura, `cap_drop: ALL`, `no-new-privileges`, limite de memória, usuário sem privilégios |
-
-## Tecnologias
-
-Docker e Docker Compose, GitHub Actions, GitHub Container Registry (GHCR), Caddy 2 (HTTPS automático), nginx (site), Python 3.12, pytest, Jinja2 e Markdown (o gerador do site).

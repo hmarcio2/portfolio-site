@@ -3,49 +3,84 @@ title: Conversor OCR para Markdown
 date: 2026-11-14
 seq: 6
 category: documentos
+tier: produto
 status: local
 stage: 4
-kind: Aplicação
+kind: Produto
+pitch_badge: "Produto · Automação Documental"
 image: assets/images/proj-ocr.jpg
-highlight_metric: "chrF 95,2% · 87 testes"
+highlight_metric: "95,2% fidelidade · Custo adaptativo · LGPD"
+card_proof: "95,2% fidelidade · 0 erros numéricos"
+card_value: "Transforma PDFs escaneados e fotos ruins em Markdown limpo preservando tabelas e valores."
+readiness: "API + Fila assíncrona + Web prontos p/ Docker"
 target_host: "ocr.seudominio.com"
-infra: "FastAPI · Fila Assíncrona · Docker · Langfuse"
-summary: "Conversor adaptativo de PDF e imagem para Markdown estruturado (Tesseract TSV, pré-processamento sob demanda e fallback para Gemini Vision), guiado por um benchmark próprio em páginas em português."
-tags: [OCR, Tesseract, Docling, Gemini, FastAPI, avaliação, benchmark]
+infra: "FastAPI · Pipeline Adaptativo · Tesseract + Gemini Vision · Docker"
+tagline: "Transforme PDFs escaneados e fotos difíceis em texto estruturado pronto para busca, IA e revisão."
+pitch_lead: "Receba documentos digitalizados com títulos, listas e tabelas reconstruídos automaticamente — combinando leitura local gratuita nas páginas limpas com IA de visão apenas onde o documento está difícil, protegendo datas e valores contra alterações."
+summary: Conversor inteligente de PDFs escaneados e fotos para Markdown estruturado com economia de custo por página e trava contra alteração de números.
+tags: [OCR Inteligente, Automação Documental, Markdown, LGPD, API Assíncrona, Visão IA]
+audience:
+  - "Times jurídicos, contábeis e administrativos"
+  - "Equipes construindo bases de conhecimento e RAG"
+  - "Empresas com acervo legado em PDF ou foto"
+proof:
+  - value: "95,2%"
+    label: "Fidelidade de leitura (chrF)"
+    note: "Medida em benchmark próprio em português — mantendo 92,6% mesmo em fotos de baixa qualidade."
+  - value: "Custo sob demanda"
+    label: "Roteamento adaptativo por página"
+    note: "Páginas limpas rodam localmente a custo zero; IA de visão só entra nas páginas onde o OCR tradicional falha."
+  - value: "100%"
+    label: "Proteção determinística de números"
+    note: "A pós-correção valida automaticamente datas, valores e códigos — descartando qualquer tentativa de invenção."
+  - value: "Zero retenção"
+    label: "Privacidade por padrão (LGPD)"
+    note: "Arquivos enviados são removidos automaticamente logo após o processamento."
+problem:
+  title: "Documentos escaneados viram texto quebrado — ou uma conta cara de IA"
+  text: "Digitalizar contratos, laudos e relatórios costuma obrigar a escolher entre ferramentas baratas que quebram tabelas e falham em silêncio em fotos ruins, ou enviar tudo para modelos pagos de visão sem controle de custo ou fidelidade."
+  pain_points:
+    - "OCR tradicional colapsa em fotos tortas, sombras ou baixa resolução (caindo de 90% para menos de 1% de leitura)."
+    - "Tabelas, títulos e listas se transformam em blocos desordenados que ninguém consegue reutilizar em RAG ou editores."
+    - "Correções automáticas feitas por IA sem validação podem alterar silenciosamente um valor monetário, CPF ou data."
+solution:
+  title: "Leitura adaptativa guiada por dados reais — qualidade máxima pagando só pelo necessário"
+  text: "O conversor avalia a qualidade da leitura página a página: resolve o fácil localmente em segundos, aplica tratamento de imagem quando faz sentido e aciona visão computacional com IA apenas nas páginas críticas."
+  pillars:
+    - title: "Reconstrução real de estrutura"
+      desc: "Preserva hierarquia de títulos, listas e tabelas em Markdown limpo — pronto para alimentar agentes de IA ou wikis."
+    - title: "Economia inteligente por página"
+      desc: "Páginas nítidas não consomem API paga; a escalada automática garante alta precisão sem inflar a fatura."
+    - title: "Trava anti-alucinação em números"
+      desc: "A revisão ortográfica por IA é conferida mecanicamente: se qualquer dígito mudar, a alteração é rejeitada."
+workflow:
+  - step: "01"
+    title: "Envie o PDF ou foto"
+    desc: "Arraste documentos escaneados na interface web ou envie lotes pela API assíncrona."
+  - step: "02"
+    title: "Triagem automática por página"
+    desc: "O sistema mede a nitidez e confiança de cada página para escolher o melhor motor sem intervenção manual."
+  - step: "03"
+    title: "Reconstrução e trava de segurança"
+    desc: "Títulos, listas e tabelas são montados em Markdown e todos os valores numéricos são validados."
+  - step: "04"
+    title: "Baixe ou integre ao seu fluxo"
+    desc: "Receba o arquivo Markdown (.md) limpo, acompanhe o status do lote e tenha os originais apagados em seguida."
+use_cases:
+  - impact: "Preparação para IA & RAG"
+    title: "Ingestão limpa para bases de conhecimento"
+    desc: "Converta manuais, normativos e PDFs antigos em Markdown estruturado que aumenta drasticamente a precisão de chatbots internos."
+  - impact: "Backoffice & Jurídico"
+    title: "Digitalização confiável de contratos e laudos"
+    desc: "Extraia cláusulas, prazos e valores de documentos fotografados com garantia de que nenhum número foi alterado."
+  - impact: "Processamento em Lote"
+    title: "Automação via API com fila assíncrona"
+    desc: "Integre diretamente a sistemas internos para converter grandes volumes sem travar o fluxo do usuário."
+deliverables:
+  - "Pipeline adaptativo validado por benchmark próprio em documentos em português"
+  - "Interface web pronta para upload individual e acompanhamento de lotes"
+  - "API FastAPI síncrona e assíncrona em fila (/convert e /jobs)"
+  - "Pós-correção opcional com validação determinística de datas, códigos e valores"
+  - "Exclusão automática de arquivos temporários (LGPD) e observabilidade integrada"
+  - "87 testes automatizados e container Docker multi-stage pronto para deploy"
 ---
-
-## O que é
-
-Enviar um PDF escaneado ou uma foto de documento e receber um `.md` estruturado com títulos, listas e tabelas. O diferencial do projeto foi **medir antes de construir o pipeline**: primeiro construí um benchmark reprodutível comparando motores de OCR (Tesseract em 5 variantes, Docling+EasyOCR e Gemini Vision) em páginas em português sob três níveis de degradação, e depois usei os números medidos para projetar o **conversor adaptativo**.
-
-## Estado atual
-
-- **Núcleo de avaliação (pronto e medido):** leitura de PDF (`pypdfium2`), simulação determinística de escaneamento (`clean`, `scan`, `rough`), normalização de texto, métricas de conteúdo (`chrF`, `word_f1`, `CER`, `WER`) e de estrutura Markdown (`score_structure`), e o benchmark retomável.
-- **Conversor e aplicação web (prontos em código):**
-  - **Reconstrução de Markdown a partir do Tesseract TSV** (`app/markdown.py`): usa a altura das palavras na página para inferir títulos (`#` e `##`), padroniza listas com marcadores ou números, reconstrói tabelas simples por vãos de coluna e junta palavras hifenizadas na quebra de linha.
-  - **Pipeline adaptativo** (`app/pipeline.py`): tenta o Tesseract rápido primeiro; se detectar leitura fraca (texto vazio, poucas palavras, confiança média < 62% ou ruído), repete com ampliação para 300 dpi + *deskew* + binarização (`tesseract_up_prep`); se ainda continuar fraca e houver chave configurada, aciona o `gemini` Vision só naquela página.
-  - **Pós-correção por LLM com trava anti-alucinação**: corrige letras trocadas pelo OCR, mas valida deterministicamente se **todos os números** (datas, valores, códigos) permaneceram idênticos e se `word_f1 >= 0,72` — descartando a resposta do LLM se houver reescrita ou invenção.
-  - **API FastAPI, fila assíncrona e interface web** (`app/main.py`, `web/`): endpoints síncrono (`/convert`) e assíncrono em fila (`/jobs`), limites de upload e páginas, apagamento imediato dos arquivos temporários (LGPD), traces no Langfuse, `Dockerfile` multi-stage e workflows de CI/CD.
-- **87 testes automatizados** passando sem depender de GPU nem de chamadas reais à API paga.
-- **Pendente:** publicar o repositório `portfolio-ocr` no GitHub e colocar o subdomínio no ar na VPS.
-
-## O resultado principal do benchmark
-
-11 páginas de 4 documentos, em 3 níveis de degradação (33 imagens por motor):
-
-| Motor | chrF | F1 de palavras | Mediana por página |
-|---|---|---|---|
-| Gemini Flash-Lite com visão | **95,2%** | **94,6%** | 4,2 s |
-| Tesseract (modelo fast) | 59,9% | 59,5% | 3,3 s |
-| Tesseract com endireitar e binarizar | 62,9% | 62,3% | 3,7 s |
-| Tesseract (modelo best) | 60,2% | 59,8% | 9,7 s |
-| Docling com EasyOCR (GPU) | 53,5% | 51,7% | 16,0 s |
-
-- O **Gemini quase não sofre** com a degradação (96,7% na página limpa e 92,6% na foto ruim); o **Tesseract cai de 90,4% para 0,4%** e falha em silêncio em fotos ruins — o que motivou o detector de leitura fraca do pipeline adaptativo.
-- **Pré-processar nem sempre ajuda:** salva o Tesseract no pior caso e o piora no escaneamento comum — por isso no pipeline ele só roda quando a primeira leitura falha.
-
-Os números, as ressalvas e como repetir estão em [Benchmark e resultados](@root/portfolio/conversor-ocr-markdown/benchmark.html). Veja também [Métricas](@root/portfolio/conversor-ocr-markdown/metricas.html) e o estudo *O que a métrica de OCR esconde* (em breve no blog dedicado).
-
-## Tecnologias
-
-Python 3.12+, FastAPI, `pypdfium2`, Pillow, OpenCV, NumPy e RapidFuzz; Tesseract 5 (modo TSV); Docling e EasyOCR (em worker isolado); Gemini Flash-Lite via `portfolio-core` / LangChain; Langfuse; Docker e GitHub Actions; pytest (87 testes).

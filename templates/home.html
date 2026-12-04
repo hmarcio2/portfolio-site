@@ -34,7 +34,7 @@
       <dl class="hero-metrics" aria-label="Indicadores de engenharia">
         <div class="metric-item" data-reveal data-delay="80">
           <dt><span data-count="{{ counts.portfolio }}">0</span></dt>
-          <dd>Sistemas documentados</dd>
+          <dd>Soluções construídas</dd>
         </div>
         <div class="metric-item" data-reveal data-delay="140">
           <dt><span data-count="429" data-suffix="+">0</span></dt>
@@ -42,7 +42,7 @@
         </div>
         <div class="metric-item" data-reveal data-delay="200">
           <dt><span data-count="{{ total_doc_pages }}" data-suffix="+">0</span></dt>
-          <dd>Páginas de arquitetura</dd>
+          <dd>Páginas de doc técnica</dd>
         </div>
         <div class="metric-item" data-reveal data-delay="260">
           <dt><span data-count="100" data-suffix="%">0</span></dt>
@@ -160,9 +160,9 @@
 <section id="ultimos-projetos" class="band">
   <div class="section-head" data-reveal>
     <div>
-      <span class="eyebrow-tag">Vitrine de Projetos</span>
-      <h2>Soluções construídas ponta a ponta</h2>
-      <p class="section-sub">Projetos pessoais com documentação profunda, benchmarks medidos, guardrails e empacotamento pronto para deploy.</p>
+      <span class="eyebrow-tag">Vitrine de Produtos</span>
+      <h2>Produtos de IA construídos ponta a ponta</h2>
+      <p class="section-sub">Cada projeto é apresentado como produto — problema, valor entregue e resultados medidos — com a documentação técnica completa disponível a um clique.</p>
     </div>
     <a class="section-link" href="{{ root }}portfolio/index.html">Todos os projetos ({{ counts.portfolio }}) →</a>
   </div>
@@ -282,7 +282,7 @@
       <div class="social-cards">
         {% for s in site.socials %}
         {% if s.status == "active" and s.url %}
-        <a class="social-item is-active" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">
+        <a class="social-item is-active" href="{{ s.url }}" data-umami-event="clique-social" data-umami-event-rede="{{ s.id }}" target="_blank" rel="noopener noreferrer">
           <div class="social-item-head">
             <strong>{{ s.label }}</strong>
             <span class="social-status active">Ativo ↗</span>

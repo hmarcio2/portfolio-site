@@ -27,8 +27,8 @@
 
       {% if entry.section == "portfolio" %}
       <div class="project-links">
-        {% if entry.meta.demo %}<a class="btn primary" href="{{ entry.meta.demo }}" target="_blank" rel="noopener noreferrer">Demo ↗</a>{% endif %}
-        {% if entry.meta.repo %}<a class="btn glass" href="{{ entry.meta.repo }}" target="_blank" rel="noopener noreferrer">Código no GitHub</a>
+        {% if entry.meta.demo %}<a class="btn primary" href="{{ entry.meta.demo }}" data-umami-event="clique-demo" data-umami-event-projeto="{{ entry.slug }}" target="_blank" rel="noopener noreferrer">Demo ↗</a>{% endif %}
+        {% if entry.meta.repo %}<a class="btn glass" href="{{ entry.meta.repo }}" data-umami-event="clique-repositorio" data-umami-event-projeto="{{ entry.slug }}" target="_blank" rel="noopener noreferrer">Código no GitHub</a>
         {% else %}<span class="btn off">Repositório a publicar</span>{% endif %}
       </div>
       {% endif %}

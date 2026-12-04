@@ -209,6 +209,7 @@
   var searchInput = document.getElementById("listing-search");
   if (searchInput) {
     var cards = Array.prototype.slice.call(document.querySelectorAll(".listing-grid .card"));
+    var tierBlocks = Array.prototype.slice.call(document.querySelectorAll("[data-tier-group]"));
     var emptyMsg = document.getElementById("listing-empty-filter");
     searchInput.addEventListener("input", function () {
       var q = searchInput.value.trim().toLowerCase();
@@ -218,6 +219,10 @@
         var match = !q || hay.indexOf(q) !== -1;
         card.hidden = !match;
         if (match) visible += 1;
+      });
+      tierBlocks.forEach(function (block) {
+        var blockVisible = block.querySelectorAll(".card:not([hidden])").length;
+        block.hidden = blockVisible === 0;
       });
       if (emptyMsg) emptyMsg.hidden = visible > 0;
     });

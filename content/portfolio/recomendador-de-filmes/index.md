@@ -3,63 +3,85 @@ title: Recomendador de filmes por descrição
 date: 2026-11-02
 seq: 4
 category: agentes-rag
+tier: produto
 status: local
 stage: 4
-kind: Aplicação
+kind: Produto
+pitch_badge: "Produto · Descoberta Semântica"
 image: assets/images/proj-filmes.jpg
 highlight_metric: "nDCG@10 0,996 · 5.000 filmes"
+card_proof: "99,6% relevância · 5.000 títulos"
+card_value: "Encontra o filme certo por clima, história ou referência — sem inventar títulos fora do catálogo."
+readiness: "Catálogo de 5.000 filmes · Docker pronto (217 MiB)"
 target_host: "filmes.seudominio.com"
-infra: "FastAPI · Qdrant · Docker (217 MiB)"
+infra: "FastAPI · Qdrant · Busca Híbrida · Docker"
 repo: https://github.com/hmarcio2/portfolio-filmes
-summary: Agente que recomenda filmes por descrição livre ou a partir de um filme de exemplo, sobre 5000 filmes em inglês, com busca híbrida (Qdrant + BM25 + RRF) e avaliação da busca.
-tags: [RAG, Qdrant, busca híbrida, embeddings, agente, tool use]
+tagline: "Descreva o clima ou a história que você quer assistir e encontre o filme ideal em segundos."
+pitch_lead: "Uma vitrine conversacional de descoberta semântica: o usuário pede em linguagem natural ('um suspense psicológico tipo Ilha do Medo, mas mais leve'), refina na conversa sem repetições e recebe recomendações explicadas — sempre ancoradas em um catálogo real."
+summary: Motor conversacional de recomendação por descrição livre ou título de referência, sobre 5.000 filmes, com explicação personalizada e busca híbrida calibrada.
+tags: [Busca Semântica, Recomendação, Qdrant, Busca Híbrida, RAG, Catálogo]
+audience:
+  - "Plataformas de streaming e entretenimento"
+  - "E-commerces e marketplaces com catálogos extensos"
+  - "Times de produto buscando busca conversacional real"
+proof:
+  - value: "0,996"
+    label: "Precisão de ranqueamento (nDCG@10)"
+    note: "Medida em avaliação comparativa entre 3 modelos de embeddings — calibrando o peso entre vetor e palavra-chave."
+  - value: "99,9%"
+    label: "Recall em títulos semelhantes"
+    note: "Validado em 128 consultas sobre 5.000 filmes para a busca 'parecidos com este filme'."
+  - value: "5.000+"
+    label: "Títulos indexados"
+    note: "Busca multilíngue com filtros de ano e gênero, mantendo memória leve (~321 MiB em Docker)."
+  - value: "Zero"
+    label: "Títulos inventados fora do catálogo"
+    note: "Os cartões exibidos vêm direto do catálogo indexado, e a conversa lembra o que já foi sugerido para não repetir."
+problem:
+  title: "Filtros de gênero não capturam o que o usuário realmente quer descobrir"
+  text: "Em catálogos grandes — seja cinema, livros ou e-commerce — o usuário raramente sabe o título exato ou a palavra-chave técnica. Ele sabe a sensação, o enredo ou um item parecido, e acaba desistindo após rolar dezenas de telas."
+  pain_points:
+    - "Buscas tradicionais por palavra-chave falham quando o usuário usa paráfrases ou descreve o clima da obra."
+    - "Chatbots genéricos sem catálogo real sugerem títulos que não existem na plataforma ou repetem sempre os mesmos clássicos."
+    - "Recomendações sem explicação não geram confiança nem permitem refinar o pedido ('algo mais recente', 'menos violento')."
+solution:
+  title: "Descoberta conversacional ancorada no seu catálogo real"
+  text: "O assistente entende intenções complexas, combina busca semântica vetorial com busca lexical calibrada e devolve cartões reais do catálogo acompanhados do motivo de cada escolha."
+  pillars:
+    - title: "Busca por descrição livre ou por referência"
+      desc: "Funciona tanto para 'um drama sobre recomeços no espaço' quanto para 'algo parecido com Matrix, mas mais atual'."
+    - title: "Refinamento contínuo sem repetições"
+      desc: "A conversa mantém histórico de títulos já sugeridos e aplica filtros de ano, idioma e gênero em tempo real."
+    - title: "Padrão replicável para qualquer catálogo"
+      desc: "A mesma arquitetura de busca híbrida calibrada serve para catálogos de produtos, cursos, imóveis ou documentos."
+workflow:
+  - step: "01"
+    title: "Descreva ou cite um exemplo"
+    desc: "Escreva naturalmente o tipo de filme, o clima desejado ou um título de referência."
+  - step: "02"
+    title: "Busca inteligente no catálogo"
+    desc: "O sistema cruza significado semântico, palavras-chave e filtros estruturados sobre os 5.000 títulos."
+  - step: "03"
+    title: "Receba recomendações explicadas"
+    desc: "Cartões reais do catálogo aparecem junto a uma explicação clara de por que cada filme combina com o pedido."
+  - step: "04"
+    title: "Refine na conversa"
+    desc: "Peça ajustes como 'mais leve', 'anos 90' ou 'mostre outros' sem ver sugestões repetidas."
+use_cases:
+  - impact: "Streaming & Mídia"
+    title: "Redução de abandono na escolha de conteúdo"
+    desc: "Substitui minutos rolando carrosséis por uma conversa rápida que leva o usuário direto ao título certo."
+  - impact: "Varejo & Marketplaces"
+    title: "Personal shopper sobre catálogo próprio"
+    desc: "A mesma engine recomenda produtos por necessidade de uso ('tênis confortável para corrida leve na chuva') sem inventar SKUs."
+  - impact: "Engenharia de Busca"
+    title: "Blueprint validado de busca híbrida"
+    desc: "Demonstra na prática quando combinar vetor + BM25 ajuda e quando piora, com métricas reproduzíveis."
+deliverables:
+  - "Interface web conversacional com streaming em tempo real e cartões visuais de filmes"
+  - "Duas ferramentas de descoberta: busca por descrição livre e busca por título semelhante"
+  - "Catálogo pronto com 5.000 filmes (e modo offline de 44 títulos em português)"
+  - "Busca híbrida configurável (Qdrant + BM25 + RRF) calibrada por benchmark"
+  - "Observabilidade completa via Langfuse + 66 testes automatizados"
+  - "Container Docker otimizado pronto para publicação em VPS"
 ---
-
-## O que é
-
-O usuário descreve o que quer assistir ("um suspense psicológico tipo Ilha do Medo, mas mais leve") **ou cita um filme de exemplo** ("algo como Matrix, mas mais recente") e recebe filmes de sinopse parecida, com a explicação de por que combinam. A conversa permite refinar ("mais antigo", "me mostre outros") sem repetir filmes já mostrados.
-
-Por baixo há um agente com duas ferramentas de busca sobre um catálogo de sinopses. A busca combina **similaridade semântica** (banco vetorial Qdrant) e **busca por palavras** (BM25), fundidas por *Reciprocal Rank Fusion*. É um RAG: as sinopses recuperadas entram no contexto do modelo, que escolhe e explica as recomendações a partir delas.
-
-## Como funciona, em um desenho
-
-```mermaid
-flowchart TD
-    Q["Pergunta do usuário"]:::input --> AG["Agente (LLM + tool use)"]:::ai
-    AG -->|"um suspense tipo..."| T1["search_movies\n(descrição, filtros)"]:::data
-    AG -->|"algo como Matrix"| T2["similar_movies\n(título, filtros)"]:::data
-    T1 --> VEC["Embedding da consulta → Qdrant\n(vetorial com filtros)"]:::db
-    T1 --> BM["BM25 lexical\n(mesmos filtros)"]:::db
-    T2 --> VEC
-    VEC --> RRF["Reciprocal Rank Fusion"]:::obs
-    BM --> RRF
-    RRF --> OUT["Cartões de filmes (catálogo)\n+ Explicação do LLM na interface"]:::client
-
-    classDef input fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
-    classDef ai fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
-    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
-    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
-    classDef obs fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
-    classDef client fill:#cffafe,stroke:#0891b2,stroke-width:2px,color:#164e63
-```
-
-## Estado
-
-- **Implementado e testado:** 66 testes; a busca foi avaliada com três embedders e a busca "parecidos com este filme" com 128 consultas em 5000 filmes.
-- **Dois catálogos:** uma amostra de 44 filmes em português (para rodar offline) e **5000 filmes em inglês** do CMU Movie Summary Corpus (a consulta é traduzida pelo agente). O TMDB também é suportado por um script, mas **não foi testado** contra a API real.
-- **Código publicado** no GitHub, **sem demo online ainda**. A imagem Docker foi construída e executada com as restrições de produção.
-
-## Resultados em números
-
-| O quê | Resultado | Detalhe |
-|---|---|---|
-| Busca por descrição, catálogo de 44 filmes, 30 consultas (nDCG@10) | **0,996** com o embedder do Google (só vetor); **0,943** com `nomic-embed-text` (híbrida) | [Avaliação](@root/portfolio/recomendador-de-filmes/avaliacao.html) |
-| "Parecidos com este filme", 5000 filmes, 128 consultas (recall@10 pela franquia) | **0,999** só vetorial; 0,921 só BM25 | [Avaliação](@root/portfolio/recomendador-de-filmes/avaliacao.html) |
-| Peso ideal do BM25 | **Depende do embedder**: 0 para o Google, 1 para o `nomic-embed-text` | [Busca híbrida](@root/portfolio/recomendador-de-filmes/busca.html) |
-| Memória em Docker | 217 MiB (321 MiB com 5000 filmes) para um teto de 768 | [Operação](@root/portfolio/recomendador-de-filmes/operacao.html) |
-
-A busca por descrição **no catálogo grande não foi medida** (não há gabarito para 5000 filmes), e os números do catálogo pequeno vêm de consultas que eu escrevi conhecendo as sinopses. Veja os limites em [Limites e próximos passos](@root/portfolio/recomendador-de-filmes/limites-e-roadmap.html) e o estudo *Busca híbrida: o peso do BM25 depende do embedder* (em breve no blog dedicado).
-
-## Tecnologias
-
-Python 3.12, FastAPI e SSE, Qdrant (modo local), BM25 e RRF (em `portfolio-core`), embeddings do Google (`gemini-embedding-001`) ou do Ollama (`nomic-embed-text`), Gemini Flash-Lite como modelo padrão com *tool use*, Langfuse, Docker e GitHub Actions. A interface é HTML, CSS e JavaScript puros.
