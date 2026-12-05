@@ -19,7 +19,7 @@ Em produção, o Caddy expõe o app em `/api/chat/*` do domínio do site (o widg
 **Requisição** (JSON):
 
 ```json
-{ "message": "Quais tecnologias o Heriberto usou no projeto DSS?", "session_id": "opcional" }
+{ "message": "Quais tecnologias o Heriberto usou no projeto de agente com RAG?", "session_id": "opcional" }
 ```
 
 `message` tem de 1 a 1000 caracteres (o modelo de validação aceita até 4000, mas o app corta em 1000 por configuração). Sem `session_id`, o servidor cria um e devolve no primeiro evento.

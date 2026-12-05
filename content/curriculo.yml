@@ -1,4 +1,4 @@
-# Resumo do currículo mostrado na home. Fonte: currículo em C:\Users\Marcio\Documents\python\Curriculo.
+# Resumo do currículo mostrado na home. Fonte: currículo mantido fora deste repositório.
 headline: Engenheiro de IA · João Pessoa, PB
 
 experience:
@@ -8,9 +8,9 @@ experience:
     summary: >-
       Consultoria de dados, ciência de dados e IA aplicada em clientes nacionais e internacionais, do protótipo (POC) à produção em escala.
     highlights:
-      - "Agente de IA com RAG (DSS): arquitetura ReAct com orquestração de tools, planilhas convertidas em Parquet e consultadas via DuckDB, observabilidade com Langfuse/MLflow e deploy em Azure e Alibaba Cloud."
-      - "Engenharia de Dados e Forecast (Oi/NIO e TIM): pipelines em Databricks e Airflow processando milhões de registros/hora e modelos de churn e demanda com NeuralProphet, XGBoost e Scikit-learn."
-      - "Visão Computacional, NLP e Dados Públicos: contagem automática de itens em logística (YOLO), mapeamento de concorrência com embeddings (Job Hunter) e segmentação de market share cruzando IBGE e SUS (Opty)."
+      - "Agente de IA com RAG (cliente internacional): arquitetura ReAct com orquestração de tools, planilhas convertidas em Parquet e consultadas via DuckDB, observabilidade com Langfuse/MLflow e deploy em Azure e Alibaba Cloud."
+      - "Engenharia de Dados e Forecast (operadoras de telecomunicações): pipelines em Databricks e Airflow processando milhões de registros/hora e modelos de churn e demanda com NeuralProphet, XGBoost e Scikit-learn."
+      - "Visão Computacional, NLP e Dados Públicos: contagem automática de itens em logística (YOLO), mapeamento de concorrência com embeddings (Job Hunter) e segmentação de market share cruzando IBGE e SUS (cliente da área de saúde)."
   - role: Professor de programação (tutor)
     org: Projeto CODE, FUNETEC-PB
     period: mai/2023 a dez/2024 · João Pessoa, PB

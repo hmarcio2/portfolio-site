@@ -144,7 +144,7 @@ Antes de tornar público, confira que nenhum `.env` ou chave foi commitado (`.gi
 **Chat + site com um comando** (PowerShell, na raiz do workspace):
 
 ```powershell
-.\dev.ps1 -KeyFrom C:\Users\Marcio\Documents\python\Chatbot\.env   # lê só a GOOGLE_API_KEY dali, na memória; nada é copiado
+.\dev.ps1 -KeyFrom C:\caminho\para\outro-projeto\.env   # lê só a GOOGLE_API_KEY dali, na memória; nada é copiado
 .\dev.ps1                                                          # se já houver um .env com a chave (ou para o modo offline)
 .\dev.ps1 -Stop                                                    # encerra a API e o site
 ```

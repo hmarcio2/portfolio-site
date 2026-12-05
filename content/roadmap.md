@@ -9,10 +9,10 @@ O [conversor OCR para Markdown](@root/portfolio/conversor-ocr-markdown/index.htm
 |---|---|---|
 | Gerador de apresentações `.pptx` | Agente que planeja slides e gera o arquivo | Agentes com ferramentas |
 | Narrador de RPG em texto | Chatbot interativo com memória de história | Chatbots e estado de conversa |
-| IBGE × SUS | ETL com dados públicos, dashboard e previsão de demanda | Engenharia de dados e segmentação (Opty) |
-| Churn e forecast | Modelos preditivos sobre dados públicos ou sintéticos | NeuralProphet e XGBoost (Oi, TIM) |
+| IBGE × SUS | ETL com dados públicos, dashboard e previsão de demanda | Engenharia de dados e segmentação (cliente da área de saúde) |
+| Churn e forecast | Modelos preditivos sobre dados públicos ou sintéticos | NeuralProphet e XGBoost (clientes de telecom) |
 | Laboratório de bancos de dados | SQL, MongoDB, Redis e busca vetorial lado a lado | Backend e bancos |
-| Laboratório de avaliação de LLMs | Avaliação e observabilidade como projeto próprio | Langfuse e MLflow (DSS) |
+| Laboratório de avaliação de LLMs | Avaliação e observabilidade como projeto próprio | Langfuse e MLflow (agente RAG de cliente) |
 | Contagem de itens com YOLO | Visão computacional em imagens de caixas | Visão computacional (logística) |
 | Job Hunter público | Crawler e NLP com embeddings para vagas | Job Hunter |
 | Biometria palmar com rede siamesa | Reimplementação do TCC | TCC |

@@ -10,7 +10,7 @@ Quatro arquivos Markdown em `knowledge/` (cerca de 30 KB no total, 54 trechos):
 
 | Arquivo | Conteúdo |
 |---|---|
-| `perfil.md` | Perfil, formação, experiência atual, projeto DSS, habilidades, docência e hobbies (em português) |
+| `perfil.md` | Perfil, formação, experiência atual, projeto de agente com RAG, habilidades, docência e hobbies (em português) |
 | `profile.en.md` | O mesmo perfil em inglês, para perguntas em inglês |
 | `portfolio.md` | Como este portfólio e o chat foram feitos, e o **estado real** de cada projeto |
 | `projetos.md` | Uma cópia do catálogo de projetos (`PROJETOS.md` do repositório do site) |
@@ -35,7 +35,7 @@ O motor é um BM25 em Python puro (no `portfolio-core`), sem banco vetorial:
 
 ### Consulta de busca
 
-A busca usa a **última pergunta do visitante**. Se ela tiver menos de 4 termos ("e quais tecnologias ele usou?"), junta-se a pergunta anterior: `"Fale do projeto DSS e quais tecnologias ele usou?"`. É o que faz uma pergunta de acompanhamento funcionar sem reescrever a consulta com outro LLM.
+A busca usa a **última pergunta do visitante**. Se ela tiver menos de 4 termos ("e quais tecnologias ele usou?"), junta-se a pergunta anterior: `"Fale do projeto de agente com RAG e quais tecnologias ele usou?"`. É o que faz uma pergunta de acompanhamento funcionar sem reescrever a consulta com outro LLM.
 
 ### O que vai para o prompt
 
