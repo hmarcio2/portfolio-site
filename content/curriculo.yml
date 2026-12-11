@@ -34,13 +34,13 @@ publications:
 
 skills:
   - group: IA e ML
-    items: [LangChain, Agentes ReAct, RAG, Prompt engineering, LLMs, Scikit-learn, TensorFlow, YOLO, Hugging Face, NLP, XGBoost, MLflow, Langfuse]
+    items: [LangChain, Agentes ReAct, RAG, Prompt engineering, LLMs, Scikit-learn, Pandas, TensorFlow, YOLO, Hugging Face, NLP, XGBoost, MLflow, Langfuse, Dashboards de BI]
   - group: Dados e cloud
     items: [Databricks, Airflow, Azure, Alibaba Cloud, ETL/ELT, Pipelines em larga escala]
   - group: Backend e bancos
     items: [Python, FastAPI, SQL, MongoDB, Redis, Bancos vetoriais, DuckDB]
   - group: DevOps
-    items: [Docker, CI/CD, GitHub Actions, Git, Pandas, Dashboards de BI]
+    items: [Docker, CI/CD, GitHub Actions, Git]
 
 languages:
   - Português (nativo)

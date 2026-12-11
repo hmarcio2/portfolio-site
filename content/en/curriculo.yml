@@ -14,11 +14,11 @@ publications:
     #6). Disponível em: https://drive.google.com/file/d/1xmVXtG6psCLUHZ4gDB3amui9bh0e07vO/view?usp=drivesdk'}
 skills:
 - group: AI and ML
-  items: [LangChain, ReAct agents, RAG, Prompt engineering, LLMs, Scikit-learn, TensorFlow, YOLO, Hugging Face, NLP, XGBoost, MLflow, Langfuse]
+  items: [LangChain, ReAct agents, RAG, Prompt engineering, LLMs, Scikit-learn, Pandas, TensorFlow, YOLO, Hugging Face, NLP, XGBoost, MLflow, Langfuse, BI dashboards]
 - group: Data and cloud
   items: [Databricks, Airflow, Azure, Alibaba Cloud, ETL/ELT, Large-scale pipelines]
 - group: Backend and databases
   items: [Python, FastAPI, SQL, MongoDB, Redis, Vector databases, DuckDB]
 - group: DevOps
-  items: [Docker, CI/CD, GitHub Actions, Git, Pandas, BI dashboards]
+  items: [Docker, CI/CD, GitHub Actions, Git]
 languages: [Portuguese (native), 'English (intermediate, TOEFL B1)']
