@@ -23,6 +23,7 @@ no blog ou documentar um projeto novo. Uso:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import math
 import os
 import re
@@ -308,8 +309,13 @@ class Builder:
         self.env.filters["date_pt"] = fmt_date
         self.env.globals.update(cat_name=self.cat_name, list_path=list_path, analytics_id=analytics_id(self.cfg),
                                 page_url=self.page_url, _=self.t, lang=lang, lang_meta=LANG_META[lang],
-                                show_roadmap=self.show_roadmap)
+                                show_roadmap=self.show_roadmap, asset_version=self.asset_version)
         self.written: list[str] = []
+
+    def asset_version(self, name: str) -> str:
+        """Versão de um arquivo de assets (CSS, JS) para o endereço: ``style.css?v=<hash do conteúdo>``. Muda sozinha quando
+        o arquivo muda, então o navegador não usa a cópia velha guardada em cache depois de uma publicação."""
+        return hashlib.sha256((self.assets / name).read_bytes()).hexdigest()[:10]
 
     def t(self, text: str, **values: Any) -> str:
         """Texto da interface no idioma da página. O original é o português; no inglês vem de content/en/ui.yml

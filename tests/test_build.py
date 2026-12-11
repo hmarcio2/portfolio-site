@@ -60,7 +60,7 @@ def test_real_content_builds_and_every_internal_link_resolves(tmp_path):
         for target in re.findall(r'(?:href|src)="([^"#]+)"', html):
             if re.match(r"^(https?:|mailto:)", target):
                 continue
-            if not (tmp_path / page).parent.joinpath(target).resolve().exists():
+            if not (tmp_path / page).parent.joinpath(target.split("?")[0]).resolve().exists():  # a query (?v=) não faz parte do arquivo
                 broken.append(f"{page} -> {target}")
     assert not broken, broken
 
@@ -70,6 +70,19 @@ def test_linkedin_and_github_are_in_the_header_of_every_page(tmp_path):
     for page in build.build_site(ROOT, tmp_path):
         header = re.search(r"<header.*?</header>", (tmp_path / page).read_text(encoding="utf-8"), re.S).group(0)
         assert cfg["linkedin"] in header and cfg["github"] in header, page
+
+
+def test_css_and_js_urls_carry_a_version_that_changes_with_the_file(tmp_path):
+    """Sem isso o navegador usa por até 1 hora o CSS/JS antigo depois de uma publicação."""
+    import hashlib
+    build.build_site(ROOT, tmp_path)
+    for name in ("style.css", "motion.js"):
+        digest = hashlib.sha256((ROOT / "assets" / name).read_bytes()).hexdigest()[:10]
+        for page in ("index.html", "en/portfolio/index.html", "portfolio/recomendador-de-filmes/index.html"):
+            depth = "../" * page.count("/")
+            if page.startswith("en/"):
+                depth += "../"
+            assert f'assets/{name}?v={digest}"' in (tmp_path / page).read_text(encoding="utf-8"), f"{page}: {name}"
 
 
 def test_every_page_has_the_navbar_theme_motion_and_no_embedded_chat(tmp_path):
