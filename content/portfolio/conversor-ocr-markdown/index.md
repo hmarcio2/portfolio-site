@@ -12,9 +12,10 @@ image: assets/images/proj-ocr.jpg
 highlight_metric: "95,2% fidelidade · Custo adaptativo · LGPD"
 card_proof: "95,2% fidelidade · 0 erros numéricos"
 card_value: "Transforma PDFs escaneados e fotos ruins em Markdown limpo preservando tabelas e valores."
-readiness: "API + Fila assíncrona + Web prontos p/ Docker"
+readiness: "Interface web e API com fila de processamento, prontas para uso"
 target_host: "ocr.seudominio.com"
 infra: "FastAPI · Pipeline Adaptativo · Tesseract + Gemini Vision · Docker"
+stack: [Python, FastAPI, Tesseract, Gemini Vision, Docker]
 tagline: "Transforme PDFs escaneados e fotos difíceis em texto estruturado pronto para busca, IA e revisão."
 pitch_lead: "Receba documentos digitalizados com títulos, listas e tabelas reconstruídos automaticamente — combinando leitura local gratuita nas páginas limpas com IA de visão apenas onde o documento está difícil, protegendo datas e valores contra alterações."
 summary: Conversor inteligente de PDFs escaneados e fotos para Markdown estruturado com economia de custo por página e trava contra alteração de números.
@@ -82,5 +83,5 @@ deliverables:
   - "API FastAPI síncrona e assíncrona em fila (/convert e /jobs)"
   - "Pós-correção opcional com validação determinística de datas, códigos e valores"
   - "Exclusão automática de arquivos temporários (LGPD) e observabilidade integrada"
-  - "87 testes automatizados e container Docker multi-stage pronto para deploy"
+  - "87 testes automatizados e container Docker pronto para publicar"
 ---

@@ -12,9 +12,10 @@ image: assets/images/proj-planilhas.jpg
 highlight_metric: "100% precisão · US$ 0,36 / 1.000 análises"
 card_proof: "100% precisão · US$ 0,36 / 1k análises"
 card_value: "Cruza até 5 planilhas com cálculos auditáveis e zero números inventados."
-readiness: "Multi-tenant pronto p/ servidor (REST + Google A2A)"
+readiness: "Pronto para equipes e outros sistemas (web, API REST e Google A2A)"
 target_host: "planilhas.seudominio.com"
 infra: "FastAPI · DuckDB · PostgreSQL 16 + pgvector · Docker"
+stack: [Python, FastAPI, DuckDB, PostgreSQL, pgvector, Google A2A, Docker]
 repo: https://github.com/hmarcio2/portfolio-planilhas
 tagline: "Transforme planilhas soltas em respostas exatas, gráficos e relatórios auditáveis em segundos."
 pitch_lead: "Envie arquivos Excel ou CSV, faça perguntas em português e receba análises confiáveis — inclusive cruzando até 5 planilhas ao mesmo tempo — com checagem automática que impede a IA de inventar números."
@@ -83,5 +84,5 @@ deliverables:
   - "Isolamento multi-tenant por API Key com cotas e auditoria de uso"
   - "API REST + Streaming SSE e suporte nativo ao protocolo Google Agent2Agent (A2A)"
   - "128 testes automatizados cobrindo segurança SQL, isolamento e cruzamento de dados"
-  - "Empacotamento Docker enxuto (~182 MiB sob carga) pronto para servidor dedicado"
+  - "Container Docker enxuto (~182 MiB sob carga), pronto para o seu servidor"
 ---

@@ -12,9 +12,10 @@ image: assets/images/proj-observability.jpg
 highlight_metric: "13 guardrails · 8 GiB RAM · Privacidade LGPD"
 card_proof: "13 sinais automáticos · Self-hosted 8 GiB"
 card_value: "Visibilidade total de custos, latência, falhas e segurança de todos os agentes de IA — sem enviar dados a terceiros."
-readiness: "Stack self-hosted validada + SDK compartilhado"
+readiness: "Servidor próprio validado, sem enviar dados a terceiros"
 target_host: "langfuse.seudominio.com"
 infra: "Langfuse 4 · OpenTelemetry · ClickHouse · Docker"
+stack: [Langfuse, OpenTelemetry, ClickHouse, PostgreSQL, Redis, MinIO, Docker Compose]
 repo: https://github.com/hmarcio2/portfolio-langfuse
 tagline: "Enxergue cada resposta, custo e alerta de segurança dos seus agentes de IA em tempo real — na sua própria infraestrutura."
 pitch_lead: "Uma camada unificada de governança e observabilidade para aplicações de IA: captura passo a passo o que cada agente pensou, buscou e respondeu, aplica notas automáticas de guardrails e roda 100% self-hosted com orçamento rigoroso de memória."

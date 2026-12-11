@@ -12,9 +12,10 @@ image: assets/images/proj-platform.jpg
 highlight_metric: "7 repos · 429+ testes · VPS 16 GB"
 card_proof: "7 repos · 429+ testes · Deploy enxuto"
 card_value: "Arquitetura padronizada que hospeda múltiplos produtos de IA com HTTPS automático, isolamento e custo previsível."
-readiness: "Containers endurecidos + Caddy Edge + CI/CD prontos"
+readiness: "Base padronizada: HTTPS automático, isolamento e entrega contínua"
 target_host: "VPS dedicada · Rede Docker Edge"
 infra: "Docker Compose · Caddy 2 HTTPS · GitHub Actions · GHCR"
+stack: [Python, Docker, Docker Compose, Caddy, GitHub Actions, GHCR]
 repo: https://github.com/hmarcio2/portfolio-edge
 tagline: "A fundação que transforma protótipos de IA em serviços isolados, seguros e prontos para rodar juntos em um único servidor."
 pitch_lead: "Uma plataforma de entrega enxuta que elimina retrabalho entre projetos: biblioteca central versionada, containers endurecidos com memória medida, proxy HTTPS automático e esteira de publicação pronta para escalar vários produtos com orçamento controlado."

@@ -8,45 +8,39 @@
     <div class="hero-copy" data-reveal>
       <div class="hero-eyebrow">
         <span class="pulse-dot" aria-hidden="true"></span>
-        <span>Engenharia de IA · Do Papel à Produção · {{ site.location or "João Pessoa, PB" }}</span>
+        <span>{{ _("Engenharia de IA · Do Papel à Produção") }} · {{ site.location or "João Pessoa, PB" }}</span>
       </div>
 
       <div class="prose about">{{ about|safe }}</div>
 
       <div class="cta">
         <a class="btn primary" data-magnetic href="{{ root }}portfolio/index.html">
-          <span>Explorar Portfólio</span>
+          <span>{{ _("Explorar Portfólio") }}</span>
           <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
         </a>
-        {% if site.blog_external %}
-          {% if site.blog_external.url %}
-          <a class="btn glass" href="{{ site.blog_external.url }}" target="_blank" rel="noopener noreferrer">
-            <span>Acessar {{ site.blog_external.label or "Blog" }} ↗</span>
-          </a>
-          {% else %}
-          <button type="button" class="btn glass is-soon" disabled title="Site dedicado do blog em construção">
-            <span>{{ site.blog_external.label or "Blog" }} · {{ site.blog_external.soon_text or "Em breve" }}</span>
-          </button>
-          {% endif %}
+        {% if site.blog_external and site.blog_external.url %}
+        <a class="btn glass" href="{{ site.blog_external.url }}" target="_blank" rel="noopener noreferrer">
+          <span>{{ _("Acessar {nome} ↗", nome=site.blog_external.label or "Blog") }}</span>
+        </a>
         {% endif %}
       </div>
 
-      <dl class="hero-metrics" aria-label="Indicadores de engenharia">
+      <dl class="hero-metrics" aria-label="{{ _('Indicadores de engenharia') }}">
         <div class="metric-item" data-reveal data-delay="80">
           <dt><span data-count="{{ counts.portfolio }}">0</span></dt>
-          <dd>Soluções construídas</dd>
+          <dd>{{ _("Soluções construídas") }}</dd>
         </div>
         <div class="metric-item" data-reveal data-delay="140">
           <dt><span data-count="429" data-suffix="+">0</span></dt>
-          <dd>Testes automatizados</dd>
+          <dd>{{ _("Testes automatizados") }}</dd>
         </div>
         <div class="metric-item" data-reveal data-delay="200">
-          <dt><span data-count="{{ total_doc_pages }}" data-suffix="+">0</span></dt>
-          <dd>Páginas de doc técnica</dd>
+          <dt><span data-count="{{ repo_count }}">0</span></dt>
+          <dd>{{ _("Projetos com código no GitHub") }}</dd>
         </div>
         <div class="metric-item" data-reveal data-delay="260">
           <dt><span data-count="100" data-suffix="%">0</span></dt>
-          <dd>Prontos para Docker/VPS</dd>
+          <dd>{{ _("Prontos para Docker/VPS") }}</dd>
         </div>
       </dl>
     </div>
@@ -56,8 +50,8 @@
         <div class="portrait-glow" aria-hidden="true"></div>
         <img
           class="portrait-img"
-          src="{{ root }}{{ (site.images.hero_portrait if site.images else 'assets/images/hero-profile.jpg') }}"
-          alt="Retrato de {{ site.short_name }}"
+          src="{{ aroot }}{{ (site.images.hero_portrait if site.images else 'assets/images/hero-profile.jpg') }}"
+          alt="{{ _('Retrato de {nome}', nome=site.short_name) }}"
           width="540"
           height="680"
         >
@@ -66,7 +60,7 @@
         <div class="float-chip chip-top">
           <span class="chip-dot cyan" aria-hidden="true"></span>
           <div>
-            <strong>Stack Core</strong>
+            <strong>{{ _("Stack Core") }}</strong>
             <span>Python · FastAPI · RAG · DuckDB</span>
           </div>
         </div>
@@ -74,7 +68,7 @@
         <div class="float-chip chip-bottom">
           <span class="chip-dot amber" aria-hidden="true"></span>
           <div>
-            <strong>Infra de Produção</strong>
+            <strong>{{ _("Infra de Produção") }}</strong>
             <span>Docker · Caddy HTTPS · Langfuse</span>
           </div>
         </div>
@@ -87,11 +81,10 @@
 <section id="ciclo" class="band">
   <div class="section-head" data-reveal>
     <div>
-      <span class="eyebrow-tag">Metodologia de Engenharia</span>
-      <h2>Do papel até a produção em servidor próprio</h2>
-      <p class="section-sub">Cada projeto do portfólio segue um ciclo completo — pensado para provar não apenas o código do modelo, mas arquitetura, confiabilidade, medição e operação real.</p>
+      <span class="eyebrow-tag">{{ _("Metodologia de Engenharia") }}</span>
+      <h2>{{ _("Do papel até a produção em servidor próprio") }}</h2>
+      <p class="section-sub">{{ _("Cada projeto do portfólio segue um ciclo completo — pensado para provar não apenas o código do modelo, mas arquitetura, confiabilidade, medição e operação real.") }}</p>
     </div>
-    <a class="section-link" href="{{ root }}portfolio/plataforma-docker-cicd/index.html">Ver arquitetura da plataforma →</a>
   </div>
 
   <ol class="lifecycle-grid">
@@ -106,81 +99,15 @@
     </li>
     {% endfor %}
   </ol>
-
-  <div class="lab-showcase" data-reveal data-spotlight>
-    <div class="lab-media">
-      <img
-        src="{{ root }}{{ (site.images.workspace if site.images else 'assets/images/workspace-lab.jpg') }}"
-        alt="Ambiente de desenvolvimento e arquitetura de sistemas"
-        loading="lazy"
-      >
-      <span class="lab-badge">VPS Architecture Blueprint</span>
-    </div>
-    <div class="lab-body">
-      <span class="eyebrow-tag amber">Infraestrutura Unificada</span>
-      <h3>Cada projeto preparado para rodar isolado em seu próprio subdomínio</h3>
-      <p class="muted">Todos os sistemas compartilham uma base sólida: biblioteca versionada (<code>portfolio-core</code>), containers endurecidos, proxy reverso Caddy com HTTPS automático e observabilidade centralizada no Langfuse.</p>
-      <div class="topology-strip" aria-label="Topologia da VPS">
-        <span class="topo-node">GitHub CI/CD</span>
-        <span class="topo-arrow" aria-hidden="true">→</span>
-        <span class="topo-node">Docker + GHCR</span>
-        <span class="topo-arrow" aria-hidden="true">→</span>
-        <span class="topo-node highlight">Caddy HTTPS Edge</span>
-        <span class="topo-arrow" aria-hidden="true">→</span>
-        <span class="topo-node">chat · filmes · planilhas · ocr · langfuse</span>
-      </div>
-      <div class="lab-actions">
-        <a class="btn glass sm" href="{{ root }}portfolio/plataforma-docker-cicd/index.html">Explorar plataforma →</a>
-        <a class="btn glass sm" href="{{ root }}portfolio/roadmap.html">Ver roadmap completo</a>
-      </div>
-    </div>
-  </div>
-
-  <div class="home-mermaid-wrap" data-reveal>
-    <pre><code class="language-mermaid">flowchart LR
-    DEV["Código + Testes\n(429+ pytest)"]:::input --> CI["GitHub Actions\nCI/CD + GHCR"]:::data
-    CI -->|"Docker Compose"| EDGE["Caddy HTTPS Edge\n(rede Docker edge)"]:::edge
-    EDGE --> S1["site + chat RAG"]:::client
-    EDGE --> S2["filmes · Qdrant"]:::db
-    EDGE --> S3["planilhas · DuckDB"]:::db
-    EDGE --> S4["ocr · Markdown"]:::ai
-    S1 & S2 & S3 & S4 -.->|"Traces & Guardrails"| LF["Langfuse Self-Hosted"]:::obs
-
-    classDef input fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
-    classDef data fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
-    classDef edge fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
-    classDef client fill:#cffafe,stroke:#0891b2,stroke-width:2px,color:#164e63
-    classDef db fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
-    classDef ai fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
-    classDef obs fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764</code></pre>
-  </div>
 </section>
 
-<!-- ================= 3. VITRINE DE PROJETOS ================= -->
-<section id="ultimos-projetos" class="band">
-  <div class="section-head" data-reveal>
-    <div>
-      <span class="eyebrow-tag">Vitrine de Produtos</span>
-      <h2>Produtos de IA construídos ponta a ponta</h2>
-      <p class="section-sub">Cada projeto é apresentado como produto — problema, valor entregue e resultados medidos — com a documentação técnica completa disponível a um clique.</p>
-    </div>
-    <a class="section-link" href="{{ root }}portfolio/index.html">Todos os projetos ({{ counts.portfolio }}) →</a>
-  </div>
-
-  <div class="grid project-grid">
-    {% for e in latest_projects %}
-      {{ m.card(e, root, loop.index0 * 80) }}
-    {% endfor %}
-  </div>
-</section>
-
-<!-- ================= 4. STACK & COMPETÊNCIAS (BENTO) ================= -->
+<!-- ================= 3. STACK & COMPETÊNCIAS (BENTO) ================= -->
 <section id="skills" class="band">
   <div class="section-head" data-reveal>
     <div>
-      <span class="eyebrow-tag">Competências Técnicas</span>
-      <h2>Stack multidisciplinar da experimentação à operação</h2>
-      <p class="section-sub">Ferramentas escolhidas pela confiabilidade em produção, performance e facilidade de manutenção.</p>
+      <span class="eyebrow-tag">{{ _("Competências Técnicas") }}</span>
+      <h2>{{ _("Stack multidisciplinar da experimentação à operação") }}</h2>
+      <p class="section-sub">{{ _("Ferramentas escolhidas pela confiabilidade em produção, performance e facilidade de manutenção.") }}</p>
     </div>
   </div>
 
@@ -201,13 +128,13 @@
   </div>
 </section>
 
-<!-- ================= 6. TRAJETÓRIA + CANAIS SOCIAIS ================= -->
+<!-- ================= 4. TRAJETÓRIA + CANAIS SOCIAIS ================= -->
 <section id="curriculo" class="band">
   <div class="exp-social-grid">
     <div class="exp-column" data-reveal>
-      <span class="eyebrow-tag">Trajetória</span>
-      <h2>Experiência &amp; Formação</h2>
-      <p class="section-sub">Construindo sistemas de IA aplicada, pipelines de dados em escala e soluções de software.</p>
+      <span class="eyebrow-tag">{{ _("Trajetória") }}</span>
+      <h2>{{ _("Experiência & Formação") }}</h2>
+      <p class="section-sub">{{ _("Construindo sistemas de IA aplicada, pipelines de dados em escala e soluções de software.") }}</p>
 
       <ul class="timeline">
         {% for x in cv.experience %}
@@ -238,85 +165,74 @@
         </li>
         {% endfor %}
       </ul>
-
-      {% if cv.publications %}
-      <div class="publications-block" data-reveal data-delay="220">
-        <span class="eyebrow-tag amber">Publicação Científica</span>
-        <h3 class="pub-section-title">Artigos &amp; Pesquisa Aplicada</h3>
-        {% for pub in cv.publications %}
-        <article class="pub-card" data-spotlight>
-          {% if pub.image %}
-          <a class="pub-media" href="{{ root }}{{ pub.image }}" target="_blank" rel="noopener noreferrer" title="Abrir foto em tamanho original">
-            <img src="{{ root }}{{ pub.image }}" alt="Apresentação do artigo {{ pub.title }}" loading="lazy">
-            <span class="pub-media-badge">SFORUM 2024</span>
-          </a>
-          {% endif %}
-          <div class="pub-body">
-            <span class="pub-venue">{{ pub.venue }}</span>
-            <h4>{{ pub.title }}</h4>
-            <p class="pub-meta">{{ pub.session }} · {{ pub.organizer }}</p>
-            <p class="pub-citation">{{ pub.citation }}</p>
-            <div class="pub-actions">
-              {% if pub.url %}
-              <a class="btn glass sm" href="{{ pub.url }}" target="_blank" rel="noopener noreferrer">Acessar artigo ↗</a>
-              {% endif %}
-              <button
-                type="button"
-                class="btn glass sm"
-                data-copy="{{ pub.citation }}"
-                data-copy-msg="Citação ABNT copiada!"
-              >Copiar citação (ABNT)</button>
-            </div>
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-      {% endif %}
     </div>
 
-    <aside class="social-hub" data-reveal data-delay="120" data-spotlight aria-label="Canais e redes sociais">
-      <span class="eyebrow-tag amber">Comunidade &amp; Conteúdo</span>
-      <h2>Acompanhe meus canais</h2>
-      <p class="muted">Além do portfólio, estou estruturando um site dedicado para o blog e novos canais para compartilhar notas de estudo, notícias de IA e bastidores de engenharia.</p>
+    <aside class="social-hub" data-reveal data-delay="120" data-spotlight aria-label="{{ _('Canais e redes sociais') }}">
+      <span class="eyebrow-tag amber">{{ _("Comunidade & Conteúdo") }}</span>
+      <h2>{{ _("Acompanhe meus canais") }}</h2>
+      <p class="muted">{{ _("Código aberto, artigos técnicos e bastidores de engenharia nos canais abaixo.") }}</p>
 
       <div class="social-cards">
-        {% for s in site.socials %}
-        {% if s.status == "active" and s.url %}
+        {% for s in site.socials if s.status == "active" and s.url %}
         <a class="social-item is-active" href="{{ s.url }}" data-umami-event="clique-social" data-umami-event-rede="{{ s.id }}" target="_blank" rel="noopener noreferrer">
           <div class="social-item-head">
             <strong>{{ s.label }}</strong>
-            <span class="social-status active">Ativo ↗</span>
+            <span class="social-status active">{{ _("Ativo ↗") }}</span>
           </div>
           <span class="social-handle">{{ s.handle }}</span>
           <p>{{ s.desc }}</p>
         </a>
-        {% else %}
-        <div class="social-item is-soon">
-          <div class="social-item-head">
-            <strong>{{ s.label }}</strong>
-            <span class="social-status soon">Em breve</span>
-          </div>
-          <span class="social-handle">{{ s.handle }}</span>
-          <p>{{ s.desc }}</p>
-        </div>
-        {% endif %}
         {% endfor %}
       </div>
 
       <div class="direct-contact">
         <div>
-          <span class="muted small-label">Contato direto</span>
+          <span class="muted small-label">{{ _("Contato direto") }}</span>
           <strong class="email-text">{{ site.email or "heribertomarcio@gmail.com" }}</strong>
         </div>
         <button
           type="button"
           class="btn glass sm"
           data-copy="{{ site.email or 'heribertomarcio@gmail.com' }}"
-          data-copy-msg="E-mail copiado!"
-        >Copiar e-mail</button>
+          data-copy-msg="{{ _('E-mail copiado!') }}"
+        >{{ _("Copiar e-mail") }}</button>
       </div>
     </aside>
   </div>
+
+    {% if cv.publications %}
+    <div class="publications-block" data-reveal data-delay="220">
+      <span class="eyebrow-tag amber">{{ _("Publicação Científica") }}</span>
+      <h3 class="pub-section-title">{{ _("Artigos & Pesquisa Aplicada") }}</h3>
+      {% for pub in cv.publications %}
+      <article class="pub-card" data-spotlight>
+        {% if pub.image %}
+        <a class="pub-media" href="{{ aroot }}{{ pub.image }}" target="_blank" rel="noopener noreferrer" title="{{ _('Abrir foto em tamanho original') }}">
+          <img src="{{ aroot }}{{ pub.image }}" alt="{{ _('Apresentação do artigo {titulo}', titulo=pub.title) }}" loading="lazy">
+          <span class="pub-media-badge">SFORUM 2024</span>
+        </a>
+        {% endif %}
+        <div class="pub-body">
+          <span class="pub-venue">{{ pub.venue }}</span>
+          <h4>{{ pub.title }}</h4>
+          <p class="pub-meta">{{ pub.session }} · {{ pub.organizer }}</p>
+          <p class="pub-citation">{{ pub.citation }}</p>
+          <div class="pub-actions">
+            {% if pub.url %}
+            <a class="btn glass sm" href="{{ pub.url }}" target="_blank" rel="noopener noreferrer">{{ _("Acessar artigo ↗") }}</a>
+            {% endif %}
+            <button
+              type="button"
+              class="btn glass sm"
+              data-copy="{{ pub.citation }}"
+              data-copy-msg="{{ _('Citação ABNT copiada!') }}"
+            >{{ _("Copiar citação (ABNT)") }}</button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
 </section>
 
 {% endblock %}

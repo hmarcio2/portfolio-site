@@ -12,12 +12,16 @@
     return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
   }
 
+  // Idioma da página (<html lang>): os textos que o script cria saem no mesmo idioma.
+  var EN = (document.documentElement.getAttribute("lang") || "").toLowerCase().indexOf("en") === 0;
+  function tr(pt, en) { return EN ? en : pt; }
+
   function syncThemeButtons(theme) {
     var isDark = theme === "dark";
     themeButtons.forEach(function (btn) {
       btn.setAttribute("aria-pressed", String(isDark));
-      btn.setAttribute("aria-label", isDark ? "Ativar tema claro" : "Ativar tema escuro");
-      btn.setAttribute("title", isDark ? "Mudar para tema claro" : "Mudar para tema escuro");
+      btn.setAttribute("aria-label", isDark ? tr("Ativar tema claro", "Switch to light theme") : tr("Ativar tema escuro", "Switch to dark theme"));
+      btn.setAttribute("title", isDark ? tr("Mudar para tema claro", "Switch to light theme") : tr("Mudar para tema escuro", "Switch to dark theme"));
     });
   }
 
@@ -277,7 +281,7 @@
     btn.addEventListener("click", function () {
       var value = btn.getAttribute("data-copy");
       if (value === "@url") value = window.location.href;
-      var msg = btn.getAttribute("data-copy-msg") || "Copiado para a área de transferência!";
+      var msg = btn.getAttribute("data-copy-msg") || tr("Copiado para a área de transferência!", "Copied to clipboard!");
       copyText(value, msg);
     });
   });
@@ -293,13 +297,13 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "code-copy-btn";
-    btn.textContent = "Copiar";
-    btn.setAttribute("aria-label", "Copiar código");
+    btn.textContent = tr("Copiar", "Copy");
+    btn.setAttribute("aria-label", tr("Copiar código", "Copy code"));
     btn.addEventListener("click", function () {
       var code = pre.querySelector("code");
-      copyText((code ? code.textContent : pre.textContent) || "", "Código copiado!");
-      btn.textContent = "Copiado ✓";
-      setTimeout(function () { btn.textContent = "Copiar"; }, 1800);
+      copyText((code ? code.textContent : pre.textContent) || "", tr("Código copiado!", "Code copied!"));
+      btn.textContent = tr("Copiado ✓", "Copied ✓");
+      setTimeout(function () { btn.textContent = tr("Copiar", "Copy"); }, 1800);
     });
     wrap.appendChild(btn);
   });

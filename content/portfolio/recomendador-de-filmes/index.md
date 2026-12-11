@@ -12,9 +12,10 @@ image: assets/images/proj-filmes.jpg
 highlight_metric: "nDCG@10 0,996 · 5.000 filmes"
 card_proof: "99,6% relevância · 5.000 títulos"
 card_value: "Encontra o filme certo por clima, história ou referência — sem inventar títulos fora do catálogo."
-readiness: "Catálogo de 5.000 filmes · Docker pronto (217 MiB)"
+readiness: "Catálogo de 5.000 filmes indexado e pronto para busca"
 target_host: "filmes.seudominio.com"
 infra: "FastAPI · Qdrant · Busca Híbrida · Docker"
+stack: [Python, FastAPI, Qdrant, BM25, RAG, Langfuse, Docker]
 repo: https://github.com/hmarcio2/portfolio-filmes
 tagline: "Descreva o clima ou a história que você quer assistir e encontre o filme ideal em segundos."
 pitch_lead: "Uma vitrine conversacional de descoberta semântica: o usuário pede em linguagem natural ('um suspense psicológico tipo Ilha do Medo, mas mais leve'), refina na conversa sem repetições e recebe recomendações explicadas — sempre ancoradas em um catálogo real."
@@ -83,5 +84,5 @@ deliverables:
   - "Catálogo pronto com 5.000 filmes (e modo offline de 44 títulos em português)"
   - "Busca híbrida configurável (Qdrant + BM25 + RRF) calibrada por benchmark"
   - "Observabilidade completa via Langfuse + 66 testes automatizados"
-  - "Container Docker otimizado pronto para publicação em VPS"
+  - "Pronto para publicar no seu servidor, empacotado em container Docker enxuto"
 ---

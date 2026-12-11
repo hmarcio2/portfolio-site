@@ -1,0 +1,76 @@
+---
+title: Common platform, Docker and CI/CD
+pitch_badge: "Platform · Infrastructure & Delivery"
+highlight_metric: "7 repos · 429+ tests · 16 GB VPS"
+card_proof: "7 repos · 429+ tests · Lean deploy"
+card_value: "A standardized architecture that hosts multiple AI products with automatic HTTPS, isolation and predictable cost."
+readiness: "A standard base: automatic HTTPS, isolation and continuous delivery"
+tagline: "The foundation that turns AI prototypes into isolated, secure services ready to run together on a single server."
+pitch_lead: "A lean delivery platform that eliminates rework between projects: a central versioned library, hardened containers with measured memory, an automatic HTTPS proxy and a publishing pipeline ready to scale several products on a controlled budget."
+summary: Shared engineering foundation with 7 repositories, a versioned core library, hardened containers, a single HTTPS proxy and CI/CD ready for a VPS.
+tags: [Infrastructure, Docker, CI/CD, Caddy HTTPS, Security, Platform Engineering]
+audience:
+  - "Startups and consultancies running multiple AI products"
+  - "Lean teams that need production without inflated cloud costs"
+  - "Recruiters assessing end-to-end engineering maturity"
+proof:
+  - value: "429+"
+    label: "Integrated automated tests"
+    note: "A suite spread across the 7 repositories — all runnable in seconds without relying on paid LLM calls."
+  - value: "7 repos"
+    label: "Modular, decoupled ecosystem"
+    note: "Each product has its own lifecycle, Docker image and deployment, sharing a single versioned core library."
+  - value: "~2.4 GiB"
+    label: "Combined cap of the 4 apps"
+    note: "Lean images and memory use measured in Docker to run every product + observability on a 16 GB VPS."
+  - value: "Hardened"
+    label: "Security by default in the containers"
+    note: "Read-only filesystem, unprivileged user, cap_drop: ALL, RAM limits and automatic HTTPS at the edge."
+problem:
+  title: "AI prototypes die in the notebook when there is no standardized production base"
+  text: "Building every agent from scratch usually produces duplicated code (streaming, rate limiting, LLM provider), heavy containers, unpredictable cloud costs and risky manual deployments."
+  pain_points:
+    - "Rewriting authentication, LLM provider, streaming and tracing for every new project eats precious weeks."
+    - "Hosting several services on managed clouds quickly blows the monthly budget of lean projects."
+    - "Starting containers without memory limits, network isolation and hardening exposes the whole server."
+solution:
+  title: "Lean platform engineering: write the product once, publish it to production standards"
+  text: "The platform clearly separates what is common (the portfolio-core library, the Caddy HTTPS proxy and observability) from what is specific to each product — speeding up launches with safety and fixed cost."
+  pillars:
+    - title: "Shared, versioned library (portfolio-core)"
+      desc: "Abstraction of LLM providers, SSE streaming, BM25 search, rate limiting, spending cap and tracing — reused by every app."
+    - title: "A single edge with automatic HTTPS"
+      desc: "A centralized Caddy proxy routes each product to its own subdomain over an isolated Docker network, without exposing internal ports."
+    - title: "Predictable cost and capacity"
+      desc: "Each image has its size and memory measured in advance to guarantee stable operation on a dedicated server."
+workflow:
+  - step: "01"
+    title: "A new product is born on top of the Core"
+    desc: "The project starts with a pluggable LLM, streaming, abuse protection and tracing already in place."
+  - step: "02"
+    title: "Automatic validation on every push"
+    desc: "The pipeline runs the unit tests, builds the hardened Docker image and validates the health endpoint (/health)."
+  - step: "03"
+    title: "Versioned publishing"
+    desc: "The validated image goes to the registry (GHCR), ready for a controlled update with simple rollback."
+  - step: "04"
+    title: "Secure routing at the Edge"
+    desc: "Caddy provisions TLS/HTTPS automatically and publishes the product on its own isolated subdomain."
+use_cases:
+  - impact: "Delivery Speed"
+    title: "Launch new agents in days, not months"
+    desc: "The reusable base lets you focus 100% on the business problem of the new product without rebuilding infrastructure."
+  - impact: "Financial Efficiency"
+    title: "Multiple AI products at a fixed cost"
+    desc: "Consolidates the site, APIs, vector database, analytical database and observability on a single well-sized VPS."
+  - impact: "Governance & Security"
+    title: "Enterprise standard in a lean architecture"
+    desc: "Hardened containers, secrets kept out of the code, separate networks and full transparency about what has already been validated."
+deliverables:
+  - "7 public repositories (MIT license) with a decoupled, reproducible architecture"
+  - "Shared Python library (portfolio-core) installed by Git tag"
+  - "Hardened Docker images (read-only, non-root, cap_drop: ALL) with measured memory"
+  - "Edge topology with Caddy 2 (automatic HTTPS) and a shared Docker network"
+  - "GitHub Actions workflows for CI, image build and automated deployment"
+  - "429+ automated tests guaranteeing stability before every release"
+---

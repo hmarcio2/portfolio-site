@@ -1,0 +1,49 @@
+# English version of content/site.yml: only what is translated; everything else (URLs, images, analytics) comes from the Portuguese file.
+role_short: AI Engineer · Data · Software
+location: João Pessoa, PB · Remote
+description: "Portfolio of Heriberto Márcio, AI Engineer: solutions planned from paper to production with agents, RAG, observability, data and infrastructure."
+footer_note: "Projects designed from paper to production with documented architecture, automated tests and Docker containers ready to deploy."
+
+blog_external:
+  label: Blog
+  soon_text: "Coming soon"
+
+nav:
+  - {label: Home, url: index.html, section: home}
+  - {label: Portfolio, url: portfolio/index.html, section: portfolio}
+
+socials:
+  - {id: linkedin, label: LinkedIn, handle: "/in/heribertomarcio", url: "https://www.linkedin.com/in/heribertomarcio/", status: active, desc: "Technical articles, AI architecture and career path."}
+  - {id: github, label: GitHub, handle: "@hmarcio2", url: "https://github.com/hmarcio2", status: active, desc: "Open source code, automated tests, Docker and CI/CD for every project."}
+  - {id: youtube, label: YouTube, handle: "Coming soon", url: "", status: soon, desc: "Architecture walkthroughs, server demos and engineering behind the scenes."}
+  - {id: x, label: "X / Twitter", handle: "Coming soon", url: "", status: soon, desc: "AI news radar, quick paper summaries and daily learnings."}
+  - {id: instagram, label: Instagram, handle: "Coming soon", url: "", status: soon, desc: "Visual guides, study notes and the day-to-day of building intelligent systems."}
+
+section_titles:
+  portfolio: Portfolio
+section_intro:
+  portfolio: "Artificial Intelligence and engineering solutions presented as products: the real problem, the value proposition, measured impact and a direct way to talk about your needs."
+side_all:
+  portfolio: All projects
+noun:
+  portfolio: [project, projects]
+
+status_labels:
+  planejado: Planned
+  em-construcao: Under construction
+  local: Server-ready
+  no-ar: In production
+
+lifecycle_stages:
+  - {key: concepcao, num: "01", short: "Paper & Scope", title: "Problem & Specification", desc: "Clear requirements, security and privacy constraints and measurable goals before writing the first line."}
+  - {key: arquitetura, num: "02", short: "Architecture", title: "Design & Trade-offs", desc: "Diagrams, comparative benchmarks and decisions backed by measurement, never by hype."}
+  - {key: engenharia, num: "03", short: "Code & Tests", title: "Engineering & Guardrails", desc: "FastAPI APIs, SSE streaming, deterministic defenses and hundreds of automated tests."}
+  - {key: observabilidade, num: "04", short: "Eval & Docker", title: "Observability & Containers", desc: "Quantitative evaluation (nDCG, chrF, F1), tracing with Langfuse and hardened containers."}
+  - {key: producao, num: "05", short: "Live Server", title: "Deployment on Your Own Server", desc: "CI/CD, Caddy reverse proxy with automatic HTTPS, a dedicated subdomain and cost control."}
+
+categories:
+  portfolio:
+    - {slug: agentes-rag, name: Agents and RAG}
+    - {slug: documentos, name: Documents and OCR}
+    - {slug: observabilidade, name: Observability}
+    - {slug: plataforma, name: Platform and Infrastructure}

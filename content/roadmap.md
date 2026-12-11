@@ -3,7 +3,7 @@ title: Roadmap de projetos planejados
 summary: Projetos que ainda não existem; viram páginas do portfólio quando forem feitos.
 ---
 
-O [conversor OCR para Markdown](@root/portfolio/conversor-ocr-markdown/index.html) **já começou** (o benchmark de motores está pronto; o conversor ainda não). Os projetos abaixo estão **planejados e ainda não existem**. Cada um recria, com dados públicos ou sintéticos, uma linha do meu currículo. Quando um for feito, ganha uma página própria no [portfólio](@root/portfolio/index.html), com a documentação detalhada.
+O [conversor OCR para Markdown](@root/portfolio/conversor-ocr-markdown/index.html) **já começou** (o benchmark de motores está pronto; o conversor ainda não). Os projetos abaixo estão **planejados e ainda não existem**. Cada um recria, com dados públicos ou sintéticos, uma linha do meu currículo. Quando um for feito, ganha uma página própria no [portfólio](@root/portfolio/index.html).
 
 | Projeto | O que é | Linha do currículo que comprova |
 |---|---|---|

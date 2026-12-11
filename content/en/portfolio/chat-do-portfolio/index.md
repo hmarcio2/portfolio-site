@@ -1,0 +1,76 @@
+---
+title: Portfolio chat (BM25 RAG)
+pitch_badge: "Product · Institutional Assistant"
+highlight_metric: "16/16 eval · ~1 s · 7 guardrails"
+card_proof: "100% faithfulness · ~1 s · 7 guardrails"
+card_value: "Answers in PT/EN using only verified facts from its knowledge base — and knows how to say 'I don't know' without making things up."
+readiness: "A light widget that fits on any website"
+tagline: "A bilingual assistant that answers about your business or profile in ~1 second — without inventing facts or leaking information."
+pitch_lead: "A light embedded widget that answers questions from visitors, recruiters or customers in Portuguese and English exclusively from curated documents, citing sources, refusing out-of-scope topics and collecting feedback in real time."
+summary: Bilingual conversational assistant with lightweight RAG over Markdown documents, instant streaming, 7 automatic guardrails and 100% accuracy in the real evaluation.
+tags: [AI Assistant, Auditable RAG, Guardrails, SSE Streaming, Bilingual, Widget]
+audience:
+  - "Corporate sites, portfolios and help centers"
+  - "Support teams looking for a safe, smart FAQ"
+  - "Companies that want light AI without the cost of a vector database"
+proof:
+  - value: "16/16"
+    label: "Correct answers in the end-to-end evaluation"
+    note: "Passed on facts, unanswerable questions ('I don't know'), out-of-scope requests and prompt injection attempts."
+  - value: "~1 s"
+    label: "Streaming response"
+    note: "Ultra-fast lexical retrieval (hit@5 = 1.00 on 41 questions) without the latency of heavy embeddings."
+  - value: "7"
+    label: "Automatic guardrails per turn"
+    note: "Detects prompt injection, personal data, invented links, instruction leakage and knowledge gaps."
+  - value: "108 MiB"
+    label: "Memory footprint in production"
+    note: "Runs lean on an economical server, without heavy infrastructure and with per-visitor usage limits."
+problem:
+  title: "Visitors do not have time to read 10 pages — and ordinary chatbots put your reputation at risk"
+  text: "Anyone landing on a corporate site or portfolio wants direct answers in seconds. But putting a generic chatbot online opens serious gaps: it may invent prices, promise things that do not exist or fall for prompt manipulation attacks."
+  pain_points:
+    - "Valuable information is buried across multiple pages and visitors leave without getting their main question answered."
+    - "Unrestricted models invent links, contacts or answers when the information is not in the knowledge base."
+    - "Solutions with a dedicated vector database often add unnecessary cost and complexity for small knowledge bases."
+solution:
+  title: "Instant, auditable support armored to operate in public"
+  text: "The assistant finds the exact passages in the Markdown documentation, streams the answer in the visitor's language (PT or EN), shows the sources used and applies 7 automatic safety checks on every interaction."
+  pillars:
+    - title: "Programmed honesty ('I don't know')"
+      desc: "When the answer is not in the documents — such as salary expectations, prices or private data — the assistant admits the limit and points to the right channel."
+    - title: "Simplicity that performs"
+      desc: "Measured against embeddings: for focused knowledge bases, a well-calibrated BM25 search reached 100% top-5 accuracy at close to zero infrastructure cost."
+    - title: "Built-in defense and auditing"
+      desc: "Personal data masking, protection against prompt injection, a usage cap and 1-click feedback ('helpful / did not help')."
+workflow:
+  - step: "01"
+    title: "The visitor asks a question"
+    desc: "In Portuguese or English, straight in the floating widget available on any page of the site."
+  - step: "02"
+    title: "Exact search in the documents"
+    desc: "The engine retrieves the 5 most relevant passages from the Markdown knowledge base, kept under version control."
+  - step: "03"
+    title: "Real-time answer with sources"
+    desc: "The text arrives word by word (~1 s), grounded exclusively in the retrieved content."
+  - step: "04"
+    title: "Auditing and continuous improvement"
+    desc: "Every conversation goes through 7 automatic guardrails and collects user feedback to close gaps in the knowledge base."
+use_cases:
+  - impact: "Portfolios & Personal Brand"
+    title: "An interactive interview, 24/7, for recruiters"
+    desc: "Recruiters check experience, stack, projects and results in Portuguese or English in seconds."
+  - impact: "Help Centers & SaaS"
+    title: "A smart FAQ without hallucinations"
+    desc: "Turns manuals and policies into instant support, with a guarantee that it will not invent links or promises."
+  - impact: "Reference Base"
+    title: "A production template for chatbots"
+    desc: "Validates SSE streaming, rate limiting, observability and the hardened container reused by the other products."
+deliverables:
+  - "Widget in plain HTML/CSS/JS (zero frameworks), ready to embed in any website"
+  - "Bilingual (PT/EN) BM25 RAG engine with 100% hit@5 on the 41-question suite"
+  - "7 automatic guardrails + PII masking integrated with Langfuse"
+  - "Approved real evaluation (16/16 cases) and 75 automated tests"
+  - "Per-IP rate control and a spending cap for safe operation in public"
+  - "Light container (108 MiB at rest), ready to publish with HTTPS"
+---

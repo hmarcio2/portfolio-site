@@ -1,0 +1,24 @@
+# English version of content/curriculo.yml (same structure).
+headline: AI Engineer · João Pessoa, PB
+experience:
+- role: Data Scientist and AI Engineer
+  org: Dhauz (now part of Quantum Rise)
+  period: Jun 2024 to present · Belo Horizonte, MG (Remote)
+  summary: Data, data science and applied AI consulting for national and international clients, from proof of concept (POC) to production at scale.
+  highlights: ['AI agent with RAG (international client): ReAct architecture with tool orchestration, spreadsheets converted to Parquet and queried through DuckDB, observability with Langfuse/MLflow and deployment on Azure and Alibaba Cloud.', 'Data Engineering and Forecasting (telecom operators): pipelines on Databricks and Airflow processing millions of records per hour, plus churn and demand models with NeuralProphet, XGBoost and Scikit-learn.', 'Computer Vision, NLP and Public Data: automatic item counting in logistics (YOLO), competitor mapping with embeddings (Job Hunter) and market share segmentation combining IBGE and SUS data (healthcare client).']
+- {role: Programming teacher (tutor), org: 'Projeto CODE, FUNETEC-PB', period: 'May 2023 to Dec 2024 · João Pessoa, PB', summary: 'Teaching programming logic to public elementary school children, including lesson planning and assessments.'}
+education:
+- {course: Computer Engineering, org: UFPB, period: 2018 to 2026, note: Focus on AI and Machine Learning. Thesis on palm biometrics with a Siamese neural network.}
+publications:
+- {title: 'Biometrics and Security: Implementation of Siamese Neural Networks for Embedded Systems', authors: 'DA SILVA JÚNIOR, Heriberto Márcio; SILVA, Verônica Maria Lima; FREIRE, Carmonizia da Silva; DE BRITO, Alisson Vasconcelos; PRIMO, João Janduy Brasileiro', venue: 24th Microelectronics Students Forum (SFORUM 2024) — Chip on the Cliffs, organizer: 'SBMicro / SBC · João Pessoa, PB', session: 'Poster Session I (Poster #6) · Sep 2–6, 2024', url: 'https://drive.google.com/file/d/1xmVXtG6psCLUHZ4gDB3amui9bh0e07vO/view?usp=drivesdk', image: assets/images/sforum-2024-poster.jpg, citation: 'DA SILVA JÚNIOR, Heriberto Márcio; SILVA, Verônica Maria Lima; FREIRE, Carmonizia da Silva; DE BRITO, Alisson Vasconcelos; PRIMO, João Janduy Brasileiro. Biometrics and Security: Implementation of Siamese Neural Networks for Embedded Systems. In: 24th Microelectronics Students Forum (SFORUM 2024) — Chip on the Cliffs, 2024, João Pessoa. Anais [...]. João Pessoa: SBMicro / SBC, 2024. Poster Session I (Poster
+    #6). Disponível em: https://drive.google.com/file/d/1xmVXtG6psCLUHZ4gDB3amui9bh0e07vO/view?usp=drivesdk'}
+skills:
+- group: AI and ML
+  items: [LangChain, ReAct agents, RAG, Prompt engineering, LLMs, Scikit-learn, TensorFlow, YOLO, Hugging Face, NLP, XGBoost, MLflow, Langfuse]
+- group: Data and cloud
+  items: [Databricks, Airflow, Azure, Alibaba Cloud, ETL/ELT, Large-scale pipelines]
+- group: Backend and databases
+  items: [Python, FastAPI, SQL, MongoDB, Redis, Vector databases, DuckDB]
+- group: DevOps
+  items: [Docker, CI/CD, GitHub Actions, Git, Pandas, BI dashboards]
+languages: [Portuguese (native), 'English (intermediate, TOEFL B1)']

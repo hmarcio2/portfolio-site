@@ -1,0 +1,76 @@
+---
+title: Observability with Langfuse (self-hosted)
+pitch_badge: "Platform · AI Observability"
+highlight_metric: "13 guardrails · 8 GiB RAM · Privacy"
+card_proof: "13 automatic signals · Self-hosted 8 GiB"
+card_value: "Full visibility of costs, latency, failures and security across all your AI agents — without sending data to third parties."
+readiness: "Your own server, validated, sending no data to third parties"
+tagline: "See every answer, cost and security alert from your AI agents in real time — on your own infrastructure."
+pitch_lead: "A unified governance and observability layer for AI applications: it captures step by step what each agent thought, searched and answered, applies automatic guardrail scores and runs 100% self-hosted under a strict memory budget."
+summary: Shared layer of tracing, continuous evaluation and guardrails for AI agents, backed by a self-hosted Langfuse server ready for production.
+tags: [AI Observability, Langfuse, Guardrails, Governance, Self-hosted, OpenTelemetry]
+audience:
+  - "Engineering leaders putting agents into production"
+  - "Companies with privacy requirements and data under their own control"
+  - "Teams that need to control LLM costs and quality"
+proof:
+  - value: "100%"
+    label: "Data sovereignty (self-hosted)"
+    note: "No prompt or conversation leaves for a third-party SaaS; personal data is masked even before it is sent."
+  - value: "13+"
+    label: "Automatic quality and risk signals"
+    note: "Automatic scoring of prompt injection, personal data, invented links, SQL errors and user feedback."
+  - value: "8 GiB"
+    label: "RAM budget audited in CI"
+    note: "6 coordinated services under a hard cap verified automatically, to fit alongside the apps on a 16 GB VPS."
+  - value: "3/3"
+    label: "True alerts in real conversations"
+    note: "A real validation with 60 generated scores caught genuine failures with no operational noise."
+problem:
+  title: "Putting an AI agent online without observability is flying blind"
+  text: "Unlike traditional software, LLM systems can degrade silently: answer something wrong, enter an expensive tool loop or suffer manipulation attempts without triggering a single HTTP 500 error."
+  pain_points:
+    - "Without step-by-step tracing, it is impossible to find out why the agent gave a wrong or slow answer."
+    - "Token and tool-call costs get out of control when there is no measurement per session and per product."
+    - "Sending conversation logs to external observability clouds creates legal friction and privacy-law risk."
+solution:
+  title: "A unified control tower for AI quality, cost and security"
+  text: "A single standardized instrumentation plugs every agent in the portfolio into your own Langfuse server — delivering a full X-ray of each conversation with zero impact when switched off."
+  pillars:
+    - title: "A full X-ray of every decision"
+      desc: "Shows the session, the passages retrieved by RAG, each tool call (SQL, search), time to first token and cost."
+    - title: "Guardrails turned into actionable metrics"
+      desc: "Every interaction gets automatic safety and reliability scores, added to direct feedback from the end user."
+    - title: "Isolation per product and built-in privacy"
+      desc: "One isolated project per application (preventing cross-leakage of keys) and automatic masking of sensitive data."
+workflow:
+  - step: "01"
+    title: "A single instrumentation"
+    desc: "Apps inherit the common observability layer without duplicating code — and run normally even without keys."
+  - step: "02"
+    title: "Structured and safe capture"
+    desc: "Every turn records searches, tools, tokens and latency with personal data (PII) already masked."
+  - step: "03"
+    title: "Automatic guardrail evaluation"
+    desc: "Deterministic rules assign safety scores and detect hallucinations, failures and knowledge-base gaps."
+  - step: "04"
+    title: "Centralized auditing"
+    desc: "All projects show up in the self-hosted dashboard so fixes can be prioritized on real evidence."
+use_cases:
+  - impact: "Reliability in Production"
+    title: "Quick diagnosis of incorrect answers"
+    desc: "See in seconds whether the failure came from the document search, the prompt, the SQL query or the chosen model."
+  - impact: "Security & Compliance"
+    title: "Continuous monitoring against abuse"
+    desc: "Identify prompt injection attempts, PII leakage and scope violations before they become an incident."
+  - impact: "AI FinOps"
+    title: "Fine control of latency and cost"
+    desc: "Compare models, track time to first token and audit consumption per application and per session."
+deliverables:
+  - "Reusable instrumentation layer in portfolio-core (with a safe no-op mode)"
+  - "Complete self-hosted stack (Langfuse 4, ClickHouse, Postgres, Redis, MinIO) via Docker Compose"
+  - "Automated script that audits the memory budget (8 GiB) integrated into CI"
+  - "Safe secrets generator and .env configuration in Python"
+  - "Smoke tests validated on the 3 real agents + 24 automated server tests"
+  - "Separation of projects and keys per application for security in production"
+---

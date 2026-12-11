@@ -1,0 +1,76 @@
+---
+title: Movie recommender by description
+pitch_badge: "Product · Semantic Discovery"
+highlight_metric: "nDCG@10 0.996 · 5,000 movies"
+card_proof: "99.6% relevance · 5,000 titles"
+card_value: "Finds the right movie by mood, plot or reference — without inventing titles that are not in the catalog."
+readiness: "Catalog of 5,000 movies indexed and ready to search"
+tagline: "Describe the mood or the story you want to watch and find the ideal movie in seconds."
+pitch_lead: "A conversational showcase for semantic discovery: users ask in natural language ('a psychological thriller like Shutter Island, but lighter'), refine the request in the conversation without repeated suggestions and get explained recommendations — always grounded in a real catalog."
+summary: Conversational recommendation engine driven by a free-text description or a reference title, over 5,000 movies, with personalized explanations and a calibrated hybrid search.
+tags: [Semantic Search, Recommendation, Qdrant, Hybrid Search, RAG, Catalog]
+audience:
+  - "Streaming and entertainment platforms"
+  - "E-commerce sites and marketplaces with large catalogs"
+  - "Product teams looking for real conversational search"
+proof:
+  - value: "0.996"
+    label: "Ranking precision (nDCG@10)"
+    note: "Measured in a comparative evaluation of 3 embedding models — calibrating the weight between vector and keyword search."
+  - value: "99.9%"
+    label: "Recall on similar titles"
+    note: "Validated on 128 queries over 5,000 movies for the 'similar to this movie' search."
+  - value: "5,000+"
+    label: "Indexed titles"
+    note: "Multilingual search with year and genre filters, keeping memory use low (~321 MiB in Docker)."
+  - value: "Zero"
+    label: "Invented titles outside the catalog"
+    note: "The cards shown come straight from the indexed catalog, and the conversation remembers what was already suggested so it does not repeat."
+problem:
+  title: "Genre filters do not capture what users really want to discover"
+  text: "In large catalogs — movies, books or e-commerce — users rarely know the exact title or the technical keyword. They know the feeling, the plot or a similar item, and end up giving up after scrolling through dozens of screens."
+  pain_points:
+    - "Traditional keyword searches fail when users paraphrase or describe the mood of a work."
+    - "Generic chatbots with no real catalog suggest titles that do not exist on the platform or always repeat the same classics."
+    - "Recommendations without an explanation neither build trust nor let users refine the request ('something more recent', 'less violent')."
+solution:
+  title: "Conversational discovery grounded in your real catalog"
+  text: "The assistant understands complex intents, combines vector semantic search with calibrated lexical search and returns real catalog cards with the reason for each choice."
+  pillars:
+    - title: "Search by free description or by reference"
+      desc: "Works as well for 'a drama about fresh starts in space' as for 'something like The Matrix, but more recent'."
+    - title: "Continuous refinement without repetition"
+      desc: "The conversation keeps a history of titles already suggested and applies year, language and genre filters in real time."
+    - title: "A pattern you can reuse for any catalog"
+      desc: "The same calibrated hybrid search architecture serves catalogs of products, courses, real estate or documents."
+workflow:
+  - step: "01"
+    title: "Describe it or cite an example"
+    desc: "Write naturally the kind of movie, the mood you want or a reference title."
+  - step: "02"
+    title: "Smart search across the catalog"
+    desc: "The system crosses semantic meaning, keywords and structured filters over the 5,000 titles."
+  - step: "03"
+    title: "Get explained recommendations"
+    desc: "Real catalog cards appear along with a clear explanation of why each movie fits the request."
+  - step: "04"
+    title: "Refine in the conversation"
+    desc: "Ask for adjustments such as 'lighter', '90s' or 'show me others' without seeing repeated suggestions."
+use_cases:
+  - impact: "Streaming & Media"
+    title: "Less abandonment when choosing content"
+    desc: "Replaces minutes of scrolling through carousels with a quick conversation that takes the user straight to the right title."
+  - impact: "Retail & Marketplaces"
+    title: "A personal shopper over your own catalog"
+    desc: "The same engine recommends products by need of use ('comfortable shoes for light running in the rain') without inventing SKUs."
+  - impact: "Search Engineering"
+    title: "A validated blueprint for hybrid search"
+    desc: "Shows in practice when combining vector + BM25 helps and when it hurts, with reproducible metrics."
+deliverables:
+  - "Conversational web interface with real-time streaming and visual movie cards"
+  - "Two discovery tools: search by free description and search by similar title"
+  - "Ready-made catalog of 5,000 movies (and an offline mode with 44 Portuguese titles)"
+  - "Configurable hybrid search (Qdrant + BM25 + RRF) calibrated by benchmark"
+  - "Full observability through Langfuse + 66 automated tests"
+  - "Ready to publish on your own server, packaged in a lean Docker container"
+---

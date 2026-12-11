@@ -3,13 +3,14 @@
 
 Lê o conteúdo em Markdown (``content/``), aplica os templates (``templates/``) e escreve HTML puro em ``dist/``:
 
-    content/home.md, content/curriculo.yml     -> index.html (apresentação, ciclo do papel à produção, projetos, blog, stack, currículo e canais)
+    content/home.md, content/curriculo.yml     -> index.html (apresentação, ciclo do papel à produção, stack, currículo e canais)
     content/blog/*.md                          -> blog/index.html (cards paginados, do mais recente ao mais antigo),
                                                   uma página por artigo e uma página por categoria
     content/portfolio/*.md                     -> portfolio/index.html (cards paginados) e uma página por projeto
     content/portfolio/<projeto>/index.md       -> página de apresentação do produto (pitch de venda)
-    content/portfolio/<projeto>/<pagina>.md       e cada outro .md é uma página da documentação técnica (``order`` define a ordem),
-                                                  acessível a partir do pitch com barra lateral própria de docs
+    content/portfolio/<projeto>/<pagina>.md       outros .md só viram páginas de documentação técnica com ``technical_docs: true``
+                                                  no site.yml (hoje a documentação técnica fica no GitHub de cada projeto)
+    content/en/...                             -> versão em inglês (mesma estrutura; só os textos traduzidos) em /en/
     content/roadmap.md                         -> portfolio/roadmap.html (projetos planejados)
 
 Cada ``.md`` começa com um cabeçalho YAML (title, date, category, summary...). Veja o README para publicar um artigo
@@ -41,6 +42,12 @@ ROOT = Path(__file__).resolve().parent
 OVERVIEW_LABEL = "Visão geral"
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 SECTIONS = ("portfolio",)
+DEFAULT_LANG = "pt"
+LANGS = ("pt", "en")
+LANG_META = {
+    "pt": {"html": "pt-BR", "og": "pt_BR", "hreflang": "pt-BR", "prefix": "", "name": "Português"},
+    "en": {"html": "en", "og": "en_US", "hreflang": "en", "prefix": "en/", "name": "English"},
+}
 REQUIRED = ("title", "date", "category", "summary")
 _FRONT = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?", re.DOTALL)
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -137,11 +144,35 @@ def split_front_matter(text: str, source: str) -> tuple[dict, str]:
     return meta, text[m.end():]
 
 
-def load_site(content: Path) -> dict:
+def deep_merge(base: dict, over: dict) -> dict:
+    """``over`` sobrescreve ``base``: dicionários se mesclam chave a chave; listas e valores simples são trocados."""
+    out = dict(base)
+    for key, value in over.items():
+        out[key] = deep_merge(out[key], value) if isinstance(value, dict) and isinstance(out.get(key), dict) else value
+    return out
+
+
+def read_yaml(path: Path, source: str) -> dict:
+    if not path.is_file():
+        raise BuildError(f"{source}: arquivo não encontrado (toda tradução precisa existir)")
+    try:
+        return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError as exc:
+        raise BuildError(f"{source}: YAML inválido (textos com ': ' precisam de aspas): {exc}") from None
+
+
+def lang_dir(content: Path, lang: str) -> Path:
+    """Pasta do conteúdo do idioma: o próprio ``content/`` para o padrão, ``content/<idioma>/`` para os demais."""
+    return content if lang == DEFAULT_LANG else content / lang
+
+
+def load_site(content: Path, lang: str = DEFAULT_LANG) -> dict:
     try:
         cfg = yaml.safe_load((content / "site.yml").read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise BuildError(f"content/site.yml: YAML inválido (textos com ': ' precisam de aspas): {exc}") from None
+    if lang != DEFAULT_LANG:
+        cfg = deep_merge(cfg, read_yaml(content / lang / "site.yml", f"content/{lang}/site.yml"))
     for key in ("name", "linkedin", "github", "categories", "url"):
         if key not in cfg:
             raise BuildError(f"content/site.yml: falta a chave '{key}'")
@@ -184,7 +215,7 @@ def load_docs(folder: Path, project: str, section: str) -> list[DocPage]:
     return sorted(docs, key=lambda d: (d.order, d.slug))
 
 
-def load_entries(content: Path, section: str, categories: list[dict]) -> list[Entry]:
+def load_entries(content: Path, section: str, categories: list[dict], docs: bool = False, lang: str = DEFAULT_LANG) -> list[Entry]:
     valid = {c["slug"] for c in categories}
     entries: list[Entry] = []
     seen: set[str] = set()
@@ -217,11 +248,19 @@ def load_entries(content: Path, section: str, categories: list[dict]) -> list[En
         d = meta["date"]
         if not isinstance(d, date):
             raise BuildError(f"{source}: 'date' deve ser AAAA-MM-DD")
+        if lang != DEFAULT_LANG:
+            # tradução: só os textos; imagem, repositório, status, datas etc. vêm do original em português
+            t_source = f"content/{lang}/{section}/{slug}/index.md"
+            t_path = content / lang / section / slug / "index.md"
+            if not t_path.is_file():
+                raise BuildError(f"{t_source}: falta a tradução deste projeto")
+            t_meta, body = split_front_matter(t_path.read_text(encoding="utf-8"), t_source)
+            meta = deep_merge(meta, t_meta)
         entries.append(Entry(
             section=section, slug=slug, title=str(meta["title"]), date=d, seq=int(meta.get("seq", 0)),
             category=meta["category"], summary=str(meta["summary"]).strip(), tags=list(meta.get("tags") or []), body=body,
             meta={k: v for k, v in meta.items() if k not in {"title", "date", "seq", "category", "summary", "tags"}},
-            docs=load_docs(path, slug, section) if folder else [], folder=folder,
+            docs=load_docs(path, slug, section) if folder and docs else [], folder=folder,
         ))
     return sort_newest_first(entries)
 
@@ -251,17 +290,36 @@ def fmt_date(d: date) -> str:
 # ---------- geração ----------
 
 class Builder:
-    def __init__(self, content: Path, templates: Path, assets: Path, out: Path):
-        self.content, self.assets, self.out = content, assets, out
-        self.cfg = load_site(content)
+    def __init__(self, content: Path, templates: Path, assets: Path, out: Path, lang: str = DEFAULT_LANG):
+        self.content, self.assets, self.out, self.lang = content, assets, out, lang
+        self.prefix = LANG_META[lang]["prefix"]            # "" (padrão) ou "en/": onde as páginas do idioma ficam
+        self.src = lang_dir(content, lang)                  # textos do idioma (home.md, curriculo.yml, roadmap.md)
+        self.cfg = load_site(content, lang)
         self.cats = {s: self.cfg["categories"][s] for s in SECTIONS}
-        self.entries = {s: load_entries(content, s, self.cats[s]) for s in SECTIONS}
+        self.docs_enabled = bool(self.cfg.get("technical_docs", False))
+        self.show_roadmap = bool(self.cfg.get("show_roadmap", False)) and (content / "roadmap.md").exists()
+        self.entries = {s: load_entries(content, s, self.cats[s], self.docs_enabled, lang) for s in SECTIONS}
+        self.ui: dict[str, str] = {}
+        if lang != DEFAULT_LANG:
+            self.ui = {str(k): str(v) for k, v in read_yaml(content / lang / "ui.yml", f"content/{lang}/ui.yml").items()}
+        self.missing: set[str] = set()
         self.env = Environment(loader=FileSystemLoader(str(templates)), autoescape=select_autoescape(["html"]),
                                trim_blocks=True, lstrip_blocks=True)
         self.env.filters["date_pt"] = fmt_date
         self.env.globals.update(cat_name=self.cat_name, list_path=list_path, analytics_id=analytics_id(self.cfg),
-                                page_url=self.page_url)
+                                page_url=self.page_url, _=self.t, lang=lang, lang_meta=LANG_META[lang],
+                                show_roadmap=self.show_roadmap)
         self.written: list[str] = []
+
+    def t(self, text: str, **values: Any) -> str:
+        """Texto da interface no idioma da página. O original é o português; no inglês vem de content/en/ui.yml
+        (se faltar, o build acusa no fim em vez de mostrar português no meio do inglês)."""
+        if self.lang != DEFAULT_LANG:
+            if text in self.ui:
+                text = self.ui[text]
+            else:
+                self.missing.add(text)
+        return text.format(**values) if values else text
 
     # -- utilidades --
     def md(self, text: str, root: str) -> str:
@@ -278,79 +336,71 @@ class Builder:
         return html.replace("@root/", root), toc
 
     def render(self, template: str, path: str, **ctx: Any) -> None:
-        depth = path.count("/")
-        root = "../" * depth
-        html = self.env.get_template(template).render(site=self.cfg, root=root, path=path, fmt_date=fmt_date, **ctx)
-        target = self.out / path
+        """``path`` é relativo ao idioma. ``root`` leva às páginas do mesmo idioma; ``aroot``, aos arquivos
+        compartilhados (assets/, imagens), que ficam na raiz do site."""
+        full = self.prefix + path
+        root = "../" * path.count("/")
+        aroot = "../" * full.count("/")
+        other = next(code for code in LANGS if code != self.lang)
+        alt_target = LANG_META[other]["prefix"] + path
+        html = self.env.get_template(template).render(
+            site=self.cfg, root=root, aroot=aroot, path=path, fmt_date=fmt_date,
+            alt_lang=other, alt_meta=LANG_META[other], alt_url=aroot + alt_target, **ctx)
+        target = self.out / full
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8", newline="\n")
         self.written.append(path)
 
-    def page_url(self, path: str) -> str:
-        """Endereço oficial da página: a home é a raiz e as demais ficam sem o index.html."""
+    def page_url(self, path: str, lang: str | None = None) -> str:
+        """Endereço oficial da página no idioma (o da página, se não informado): sem ``index.html`` no fim."""
+        prefix = LANG_META[lang or self.lang]["prefix"]
         base = self.cfg["url"]
         if path == "index.html":
-            return base + "/"
-        return f"{base}/{path[:-len('index.html')] if path.endswith('/index.html') else path}"
-
-    def seo_files(self) -> None:
-        """robots.txt e sitemap.xml (não entram na lista de páginas: não são HTML)."""
-        urls = sorted(self.page_url(p) for p in self.written if p.endswith(".html"))
-        itens = "".join(f"  <url><loc>{escape(u)}</loc></url>\n" for u in urls)
-        (self.out / "sitemap.xml").write_text(
-            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + itens + "</urlset>\n", encoding="utf-8", newline="\n")
-        (self.out / "robots.txt").write_text(
-            f"User-agent: *\nAllow: /\n\nSitemap: {self.cfg['url']}/sitemap.xml\n", encoding="utf-8", newline="\n")
+            return f"{base}/{prefix}"
+        return f"{base}/{prefix}{path[:-len('index.html')] if path.endswith('/index.html') else path}"
 
     def cat_name(self, section: str, slug: str) -> str:
         return next(c["name"] for c in self.cats[section] if c["slug"] == slug)
 
     def sidebar(self, section: str, *, entry: Entry | None = None, category: str | None = None, roadmap: bool = False) -> dict:
-        groups = []
-        for c in self.cats[section]:
-            items = [e for e in self.entries[section] if e.category == c["slug"]]
-            if not items:
-                continue  # categoria sem texto ainda não aparece
-            groups.append({
-                "name": c["name"], "url": list_path(section, 1, c["slug"]), "count": len(items),
-                "open": category == c["slug"] or (entry is not None and entry.category == c["slug"]),
-                "entries": [{"title": e.title, "url": e.path, "current": entry is not None and e.slug == entry.slug} for e in items],
-            })
+        """Barra lateral fixa do portfólio: só o nome dos projetos (a mesma em todas as páginas da seção, inclusive nas
+        de cada projeto, para o visitante ir de um a outro sem voltar à lista)."""
+        projects = [{"title": e.title, "url": e.path, "current": entry is not None and e.slug == entry.slug}
+                    for e in self.entries[section]]
         return {"section": section, "title": self.cfg["section_titles"][section], "home_url": list_path(section, 1),
-                "groups": groups, "extra": self.sidebar_extra(section, roadmap),
+                "projects": projects, "extra": self.sidebar_extra(section, roadmap),
                 "current_home": entry is None and category is None and not roadmap}
 
     # -- páginas --
     def build(self) -> list[str]:
-        if self.out.exists():
-            shutil.rmtree(self.out)
-        self.out.mkdir(parents=True)
-        shutil.copytree(self.assets, self.out / "assets")
+        if self.lang == DEFAULT_LANG:
+            if self.out.exists():
+                shutil.rmtree(self.out)
+            self.out.mkdir(parents=True)
+            shutil.copytree(self.assets, self.out / "assets")
         self.home()
         for section in SECTIONS:
             self.listings(section)
             for e in self.entries[section]:
                 self.project_pages(e) if e.folder else self.entry_page(e)
-        self.roadmap()
-        self.seo_files()
+        if self.show_roadmap:
+            self.roadmap()
+        if self.missing:
+            lista = "\n".join(f"  - {t}" for t in sorted(self.missing))
+            raise BuildError(f"content/{self.lang}/ui.yml: faltam traduções da interface:\n{lista}")
         return self.written
 
     def home(self) -> None:
-        about_text = (self.content / "home.md").read_text(encoding="utf-8")
-        try:
-            cv = yaml.safe_load((self.content / "curriculo.yml").read_text(encoding="utf-8"))
-        except yaml.YAMLError as exc:
-            raise BuildError(f"content/curriculo.yml: YAML inválido ({exc})") from None
-        total_doc_pages = sum(e.pages for e in self.entries["portfolio"])
-        products_only = [e for e in self.entries["portfolio"] if e.tier == "produto"]
-        featured_projects = products_only[:3] if len(products_only) >= 3 else self.entries["portfolio"][:3]
+        home_file = self.src / "home.md"
+        if not home_file.is_file():
+            raise BuildError(f"{home_file.relative_to(self.content.parent)}: arquivo não encontrado")
+        about_text = home_file.read_text(encoding="utf-8")
+        cv = read_yaml(self.src / "curriculo.yml", f"content/{'' if self.lang == DEFAULT_LANG else self.lang + '/'}curriculo.yml")
+        repo_count = sum(1 for e in self.entries["portfolio"] if e.meta.get("repo"))
         self.render("home.html", "index.html", section="home", title=self.cfg["name"],
                     description=self.cfg.get("description", ""), about=self.md(about_text, ""), cv=cv,
-                    latest_projects=featured_projects,
                     counts={s: len(self.entries[s]) for s in SECTIONS},
-                    product_count=len(products_only),
-                    total_doc_pages=total_doc_pages)
+                    repo_count=repo_count)
 
     def listings(self, section: str) -> None:
         size = int(self.cfg.get("page_size", {}).get(section, 6))
@@ -377,19 +427,20 @@ class Builder:
                     prods = [e for e in chunk if e.tier == "produto"]
                     infra = [e for e in chunk if e.tier == "plataforma"]
                     if prods and infra:
+                        t = self.t
                         product_groups = [
                             {
                                 "key": "produto",
-                                "eyebrow": "Produtos & Soluções de IA",
-                                "title": "Produtos & Aplicações de IA",
-                                "desc": "Soluções prontas para resolver dores reais de negócio e de usuário — apresentadas pela proposta de valor, com documentação técnica completa a um clique.",
+                                "eyebrow": t("Produtos & Soluções de IA"),
+                                "title": t("Produtos & Aplicações de IA"),
+                                "desc": t("Soluções prontas para resolver dores reais de negócio e de usuário, apresentadas pela proposta de valor e pelos resultados medidos."),
                                 "entries": prods,
                             },
                             {
                                 "key": "plataforma",
-                                "eyebrow": "Engenharia & Infraestrutura",
-                                "title": "Plataforma & Observabilidade",
-                                "desc": "A base compartilhada que sustenta os produtos em produção: monitoramento contínuo de LLMs, segurança, containers endurecidos e entrega automatizada.",
+                                "eyebrow": t("Engenharia & Infraestrutura"),
+                                "title": t("Plataforma & Observabilidade"),
+                                "desc": t("A base compartilhada que sustenta os produtos em produção: monitoramento contínuo de LLMs, segurança, containers endurecidos e entrega automatizada."),
                                 "entries": infra,
                             },
                         ]
@@ -405,12 +456,22 @@ class Builder:
                     next_url=list_path(section, n + 1, category) if n < len(pages) else None,
                     total=len(items), category=category,
                     active_categories=active_categories,
-                    has_roadmap=(section == "portfolio" and (self.content / "roadmap.md").exists()),
+                    has_roadmap=(section == "portfolio" and self.show_roadmap),
+                    skills=self.skills(chunk_all=items) if section == "portfolio" and category is None and n == 1 else None,
                 )
 
+    @staticmethod
+    def skills(chunk_all: list[Entry]) -> list[dict]:
+        """Tecnologias usadas nos projetos (campo ``stack`` de cada um) e em quantos aparecem; as mais comuns primeiro."""
+        count: dict[str, int] = {}
+        for e in chunk_all:
+            for name in dict.fromkeys(e.meta.get("stack") or []):
+                count[name] = count.get(name, 0) + 1
+        return [{"name": n, "count": c} for n, c in sorted(count.items(), key=lambda kv: (-kv[1], kv[0].lower()))]
+
     def sidebar_extra(self, section: str, current: bool = False) -> list[dict]:
-        if section == "portfolio" and (self.content / "roadmap.md").exists():
-            return [{"title": "Roadmap (planejados)", "url": "portfolio/roadmap.html", "current": current}]
+        if section == "portfolio" and self.show_roadmap:
+            return [{"title": self.t("Roadmap (planejados)"), "url": "portfolio/roadmap.html", "current": current}]
         return []
 
     def entry_page(self, e: Entry) -> None:
@@ -466,6 +527,7 @@ class Builder:
             newer=ordered[i - 1] if i > 0 else None,
             older=ordered[i + 1] if i + 1 < len(ordered) else None,
             related_projects=related,
+            sidebar=self.sidebar("portfolio", entry=e),
         )
 
         # 2. Documentação técnica do projeto (área dedicada com sidebar)
@@ -491,18 +553,43 @@ class Builder:
             )
 
     def roadmap(self) -> None:
-        path = self.content / "roadmap.md"
-        if not path.exists():
+        path = self.src / "roadmap.md"
+        if not (self.content / "roadmap.md").exists():
             return
-        meta, body = split_front_matter(path.read_text(encoding="utf-8"), "content/roadmap.md")
+        if not path.is_file():
+            raise BuildError(f"content/{self.lang}/roadmap.md: falta a tradução do roadmap")
+        meta, body = split_front_matter(path.read_text(encoding="utf-8"), f"content/{self.lang}/roadmap.md")
         self.render("roadmap.html", "portfolio/roadmap.html", section="portfolio", title=meta.get("title", "Roadmap"),
                     description=meta.get("summary", ""), body=self.md(body, "../"),
                     sidebar=self.sidebar("portfolio", roadmap=True))
 
 
-def build_site(root: Path = ROOT, out: Path | None = None) -> list[str]:
-    builder = Builder(root / "content", root / "templates", root / "assets", out or root / "dist")
-    return builder.build()
+def seo_files(out: Path, builders: list[Builder]) -> None:
+    """robots.txt e sitemap.xml (com as versões de cada página em cada idioma); não são HTML, então ficam fora da lista de páginas."""
+    base = builders[0].cfg["url"]
+    itens = []
+    for b in builders:
+        for page in sorted(p for p in b.written if p.endswith(".html")):
+            alternates = "".join(
+                f'<xhtml:link rel="alternate" hreflang="{LANG_META[o.lang]["hreflang"]}" href="{escape(o.page_url(page))}"/>' for o in builders)
+            itens.append(f"  <url><loc>{escape(b.page_url(page))}</loc>{alternates}</url>\n")
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "".join(itens) + "</urlset>\n", encoding="utf-8", newline="\n")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n", encoding="utf-8", newline="\n")
+
+
+def build_site(root: Path = ROOT, out: Path | None = None, langs: tuple[str, ...] = LANGS) -> list[str]:
+    """Gera o site nos idiomas pedidos (por padrão os dois): o padrão na raiz e o inglês em ``en/``. Devolve os
+    caminhos das páginas HTML (as do inglês com o prefixo ``en/``). O português tem de vir primeiro: é ele que
+    limpa a saída e copia os assets."""
+    out = out or root / "dist"
+    builders = [Builder(root / "content", root / "templates", root / "assets", out, lang) for lang in langs]
+    pages: list[str] = []
+    for b in builders:
+        pages += [b.prefix + p for p in b.build()]
+    seo_files(out, builders)
+    return pages
 
 
 def main(argv: list[str] | None = None) -> int:

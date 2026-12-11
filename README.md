@@ -22,11 +22,22 @@ O usuário do GitHub nos arquivos é `hmarcio2`; se for outro, troque em `requir
 
 | Página | O que mostra |
 |---|---|
-| **Home** (`index.html`) | Apresentação (`content/home.md`), ciclo "Do Papel à Produção", últimos 3 projetos e artigos do blog, stack, resumo do currículo (`content/curriculo.yml`) e hub de canais sociais |
-| **Portfólio** (`portfolio/`) | Vitrine de projetos pessoais com capa, métricas medidas, estágio de maturidade (papel → produção), alvo no servidor e documentação completa em várias páginas; `portfolio/roadmap.html` lista os planejados |
+| **Home** (`index.html`) | Apresentação (`content/home.md`), ciclo "Do Papel à Produção", stack, resumo do currículo (`content/curriculo.yml`) e hub dos canais que já existem (os marcados `status: soon` em `socials` não aparecem; o Blog só aparece com `blog_external.url` preenchida) |
+| **Portfólio** (`portfolio/`) | Cada projeto é apresentado como produto (problema, solução, resultados medidos, casos de uso e botão "Falar sobre esta solução"); a documentação técnica fica no GitHub do projeto (`repo`). A home do portfólio traz um painel com as tecnologias usadas (campo `stack` de cada projeto, contado automaticamente) e os cards; uma barra lateral fixa lista só os nomes dos projetos, também dentro de cada um. |
 | **Blog** (`blog/`) | Notícias de IA e notas de estudo por área (`noticias`, `analises`, `conceitos`, `papers`, `livros`), com busca instantânea, filtros por categoria e barra de compartilhamento |
 
 A barra de navegação (Home, Portfólio, Blog) e os links do **LinkedIn** e do **GitHub** ficam no topo de todas as páginas; o chat também. Textos do site que não são conteúdo (nome, links, canais sociais, imagens, categorias, tamanho da página, rótulos) ficam em `content/site.yml`.
+
+### Dois idiomas (português e inglês)
+
+O site sai em dois idiomas: português na raiz (`/`) e inglês em `/en/`. O botão em forma de interruptor (bandeira do Brasil em português, dos EUA em inglês) é um link para a mesma página no outro idioma; não há redirecionamento automático nem preferência guardada (cada endereço tem um só idioma, o que é o melhor para buscadores, com `hreflang` e sitemap nos dois).
+
+- O texto em português é o original. O inglês fica em `content/en/`: `site.yml` (só o que muda, mesclado sobre o original; listas como `nav`, `socials` e `categories` são trocadas inteiras), `home.md`, `curriculo.yml`, `roadmap.md` e `portfolio/<projeto>/index.md` (só os campos traduzidos).
+- Os textos fixos dos modelos (`{{ _("...") }}`) são traduzidos em `content/en/ui.yml` (português → inglês, mantendo `{nome}`).
+- **Nada fica em português por esquecimento:** se faltar um texto em `ui.yml`, ou a versão em inglês de um projeto, da home, do currículo ou do roadmap, o build para e diz o que falta.
+- Novo projeto: crie `content/portfolio/<slug>/index.md` e `content/en/portfolio/<slug>/index.md`.
+- **Roadmap só para mim:** `content/roadmap.md` (e a versão em `content/en/`) registra os projetos planejados e continua no repositório, mas não é publicado nem linkado. Para mostrá-lo aos visitantes, use `show_roadmap: true` no `content/site.yml`.
+- A documentação técnica em Markdown (`content/portfolio/<projeto>/*.md`) continua no repositório, mas só vira páginas com `technical_docs: true` no `content/site.yml`.
 
 ### Adicionar um artigo no blog ou um projeto
 
@@ -54,9 +65,9 @@ demo: https://chat.seudominio.com.br                 # quando estiver no ar no s
 Texto em Markdown. Para ligar a outra página: [Chat](@root/portfolio/chat-do-portfolio/index.html)
 ```
 3. `python build.py` (ou `.\dev.ps1`) e confira. Erro de conteúdo (campo faltando, categoria inexistente, data inválida) para a geração e diz qual arquivo corrigir. A home, as listagens, a paginação, as categorias e a barra lateral se atualizam sozinhas; categoria sem textos não aparece.
-### Documentar um projeto em várias páginas
+### Documentar um projeto em várias páginas (opcional)
 
-Um projeto do portfólio pode ser uma **pasta**, com a documentação dividida em páginas e uma barra lateral própria:
+Com `technical_docs: true` no `content/site.yml`, um projeto do portfólio pode ser uma **pasta**, com a documentação dividida em páginas e uma barra lateral própria (com o valor padrão, `false`, essas páginas não são publicadas):
 
 ```
 content/portfolio/meu-projeto/

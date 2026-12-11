@@ -11,7 +11,7 @@
 >
   {% if e.meta.image %}
   <div class="card-cover">
-    <img src="{{ root }}{{ e.meta.image }}" alt="{{ e.title }}" loading="lazy">
+    <img src="{{ aroot }}{{ e.meta.image }}" alt="{{ e.title }}" loading="lazy">
     <div class="card-cover-scrim"></div>
     <div class="card-cover-badges">
       <a class="cat-pill" href="{{ root }}{{ list_path(e.section, 1, e.category) }}">{{ cat_name(e.section, e.category) }}</a>
@@ -42,7 +42,7 @@
         {% if e.meta.status %}
         <span class="badge {{ e.meta.status }}">{{ site.status_labels[e.meta.status] }}</span>
         {% else %}
-        <span class="read-time">{{ e.minutes }} min de leitura</span>
+        <span class="read-time">{{ _("{n} min de leitura", n=e.minutes) }}</span>
         {% endif %}
       </div>
     </div>
@@ -65,7 +65,7 @@
       {% elif e.meta.audience %}
       <div class="card-value-strip">
         <span class="value-dot" aria-hidden="true"></span>
-        <span>Para {{ e.meta.audience[0]|lower }}</span>
+        <span>{{ _("Para {quem}", quem=e.meta.audience[0]|lower) }}</span>
       </div>
       {% endif %}
     {% endif %}
@@ -76,10 +76,10 @@
         <ul class="tags">{% for t in e.tags[:3] %}<li>{{ t }}</li>{% endfor %}</ul>
         {% endif %}
         <div class="card-actions-inline">
-          <span class="card-pitch-cta">Ver apresentação →</span>
+          <span class="card-pitch-cta">{{ _("Conhecer o produto →") }}</span>
           {% if e.docs_url %}
-          <a class="card-doc-link" href="{{ root }}{{ e.docs_url }}" title="Abrir documentação técnica completa ({{ e.pages }} páginas)">
-            Doc técnica ({{ e.pages }})
+          <a class="card-doc-link" href="{{ root }}{{ e.docs_url }}" title="{{ _('Abrir documentação técnica completa ({n} páginas)', n=e.pages) }}">
+            {{ _("Doc técnica ({n})", n=e.pages) }}
           </a>
           {% endif %}
         </div>
@@ -88,4 +88,37 @@
     </div>
   </div>
 </article>
+{% endmacro %}
+
+
+{# Bandeiras em SVG (os emojis de bandeira não aparecem no Windows). 3:2, cortadas em círculo pelo CSS. #}
+{% macro flag(code) %}
+{% if code == "pt" %}
+<svg class="flag" data-flag="br" viewBox="0 0 30 20" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
+  <rect width="30" height="20" fill="#009b3a"/>
+  <polygon points="15,2.2 27.2,10 15,17.8 2.8,10" fill="#fedf00"/>
+  <circle cx="15" cy="10" r="4.7" fill="#002776"/>
+  <path d="M10.6 9.1c3.2-.9 6.6-.4 9.3 1.5" stroke="#fff" stroke-width="1" fill="none"/>
+</svg>
+{% else %}
+<svg class="flag" data-flag="us" viewBox="0 0 30 20" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
+  <rect width="30" height="20" fill="#fff"/>
+  {% for i in range(0, 13, 2) %}<rect y="{{ (i * 20 / 13)|round(3) }}" width="30" height="{{ (20 / 13)|round(3) }}" fill="#b22234"/>{% endfor %}
+  <rect width="12" height="10.77" fill="#3c3b6e"/>
+  {% for row in range(4) %}{% for col in range(5 if row % 2 == 0 else 4) %}<circle cx="{{ (1.3 if row % 2 == 0 else 2.4) + col * 2.2 }}" cy="{{ 1.3 + row * 2.4 }}" r="0.55" fill="#fff"/>{% endfor %}{% endfor %}
+</svg>
+{% endif %}
+{% endmacro %}
+
+{# Botão de idioma em forma de interruptor: os dois idiomas ficam lado a lado, cada um com a sua bandeira e o seu código;
+   o idioma da página fica em destaque (colorido, sobre a "bolinha" clara) e o outro apagado, em cinza, para mostrar que está
+   desativado. É um link comum para a mesma página no outro idioma (funciona sem JavaScript). #}
+{% macro lang_switch(current, other, url, other_meta) %}
+<a class="lang-switch is-{{ current }}" href="{{ url }}" hreflang="{{ other_meta.hreflang }}" lang="{{ other }}"
+   data-lang-switch="{{ other }}" title="{{ _('Mudar para o inglês') if other == 'en' else _('Mudar para o português') }}"
+   aria-label="{{ _('Mudar para o inglês') if other == 'en' else _('Mudar para o português') }}">
+  {% for code in ("pt", "en") %}
+  <span class="lang-opt{{ ' is-on' if code == current else '' }}" aria-hidden="true">{{ flag(code) }}<span class="lang-code">{{ code|upper }}</span></span>
+  {% endfor %}
+</a>
 {% endmacro %}

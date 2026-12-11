@@ -1,5 +1,6 @@
+{% import "_macros.html" as m with context %}
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="{{ lang_meta.html }}" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,9 +8,13 @@
 <meta name="description" content="{{ description or site.description }}">
 {% set desc = description or site.description %}
 <link rel="canonical" href="{{ page_url(path) }}">
+<link rel="alternate" hreflang="pt-BR" href="{{ page_url(path, 'pt') }}">
+<link rel="alternate" hreflang="en" href="{{ page_url(path, 'en') }}">
+<link rel="alternate" hreflang="x-default" href="{{ page_url(path, 'pt') }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ site.name }}">
-<meta property="og:locale" content="pt_BR">
+<meta property="og:locale" content="{{ lang_meta.og }}">
+<meta property="og:locale:alternate" content="{{ alt_meta.og }}">
 <meta property="og:title" content="{{ title }}">
 <meta property="og:description" content="{{ desc }}">
 <meta property="og:url" content="{{ page_url(path) }}">
@@ -25,7 +30,7 @@
   "@context": "https://schema.org",
   "@type": "Person",
   "name": site.name,
-  "url": site.url + "/",
+  "url": page_url(path),
   "image": site.url + "/" + site.images.hero_portrait,
   "jobTitle": site.role_short.split(" · ")[0],
   "description": site.description,
@@ -35,15 +40,15 @@
 } %}
 <script type="application/ld+json">{{ pessoa|tojson }}</script>
 {% endif %}
-<link rel="icon" type="image/x-icon" href="{{ root }}assets/favicon.ico">
-<link rel="icon" type="image/png" href="{{ root }}assets/logo.png">
+<link rel="icon" type="image/x-icon" href="{{ aroot }}assets/favicon.ico">
+<link rel="icon" type="image/png" href="{{ aroot }}assets/logo.png">
 <script>
 (function(){try{var t=localStorage.getItem("portfolio-theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ root }}assets/style.css">
+<link rel="stylesheet" href="{{ aroot }}assets/style.css">
 {% if analytics_id %}
 <script defer src="{{ site.analytics.script }}" data-website-id="{{ analytics_id }}" data-domains="{{ site.analytics.domains }}"></script>
 {% endif %}
@@ -63,9 +68,9 @@
 <header class="top">
   <div class="bar">
     <div class="brand-group">
-      <a class="brand" href="{{ root }}index.html" aria-label="Início">
+      <a class="brand" href="{{ root }}index.html" aria-label="{{ _("Início") }}">
         <span class="brand-logo" aria-hidden="true">
-          <img src="{{ root }}assets/logo.png" alt="" width="38" height="38">
+          <img src="{{ aroot }}assets/logo.png" alt="" width="38" height="38">
         </span>
         <span class="brand-text">
           <span class="brand-name">{{ site.short_name }}</span>
@@ -74,21 +79,18 @@
       </a>
     </div>
 
-    <nav class="main-nav" aria-label="Principal">
+    <nav class="main-nav" aria-label="{{ _("Principal") }}">
       {% for item in site.nav %}
       <a href="{{ root }}{{ item.url }}"{% if item.section == section %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
-      {% if site.blog_external %}
-        {% if site.blog_external.url %}
+      {% if site.blog_external and site.blog_external.url %}
         <a class="nav-external" href="{{ site.blog_external.url }}" target="_blank" rel="noopener noreferrer">{{ site.blog_external.label or "Blog" }} ↗</a>
-        {% else %}
-        <span class="nav-link-soon" title="Blog em site próprio — em breve" aria-disabled="true">{{ site.blog_external.label or "Blog" }} <small>{{ site.blog_external.soon_text or "Em breve" }}</small></span>
-        {% endif %}
       {% endif %}
     </nav>
 
-    <nav class="social" aria-label="Perfis e contato">
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Ativar tema escuro" aria-pressed="false" title="Alternar tema claro/escuro">
+    <nav class="social" aria-label="{{ _("Perfis e contato") }}">
+      {{ m.lang_switch(lang, alt_lang, alt_url, alt_meta) }}
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="{{ _("Ativar tema escuro") }}" aria-pressed="false" title="{{ _("Alternar tema claro/escuro") }}">
         <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
@@ -102,39 +104,36 @@
       </a>
       <a class="nav-cta" data-magnetic href="mailto:{{ site.email or 'heribertomarcio@gmail.com' }}" data-umami-event="clique-contato">
         <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3 5.5l7 5 7-5"/></svg>
-        <span>Contato</span>
+        <span>{{ _("Contato") }}</span>
       </a>
     </nav>
 
     <div class="mobile-actions">
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Ativar tema escuro" aria-pressed="false" title="Alternar tema claro/escuro">
+      {{ m.lang_switch(lang, alt_lang, alt_url, alt_meta) }}
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="{{ _("Ativar tema escuro") }}" aria-pressed="false" title="{{ _("Alternar tema claro/escuro") }}">
         <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
-      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-drawer">
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="{{ _("Abrir menu") }}" aria-expanded="false" aria-controls="nav-drawer">
         <span></span><span></span><span></span>
       </button>
     </div>
   </div>
 
-  <div id="nav-drawer" class="nav-drawer" aria-label="Menu móvel">
+  <div id="nav-drawer" class="nav-drawer" aria-label="{{ _("Menu móvel") }}">
     <div class="nav-drawer-links">
       {% for item in site.nav %}
       <a href="{{ root }}{{ item.url }}"{% if item.section == section %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
-      <a href="{{ root }}portfolio/roadmap.html">Roadmap</a>
-      {% if site.blog_external %}
-        {% if site.blog_external.url %}
+      {% if show_roadmap %}<a href="{{ root }}portfolio/roadmap.html">{{ _("Roadmap") }}</a>{% endif %}
+      {% if site.blog_external and site.blog_external.url %}
         <a href="{{ site.blog_external.url }}" target="_blank" rel="noopener noreferrer">{{ site.blog_external.label or "Blog" }} ↗</a>
-        {% else %}
-        <span class="nav-link-soon" aria-disabled="true">{{ site.blog_external.label or "Blog" }} <small>{{ site.blog_external.soon_text or "Em breve" }}</small></span>
-        {% endif %}
       {% endif %}
     </div>
     <div class="nav-drawer-social">
       <a href="{{ site.github }}" data-umami-event="clique-github" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="{{ site.linkedin }}" data-umami-event="clique-linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a href="mailto:{{ site.email or 'heribertomarcio@gmail.com' }}" data-umami-event="clique-contato">E-mail</a>
+      <a href="mailto:{{ site.email or 'heribertomarcio@gmail.com' }}" data-umami-event="clique-contato">{{ _("E-mail") }}</a>
     </div>
   </div>
 </header>
@@ -146,7 +145,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <img class="footer-logo" src="{{ root }}assets/logo.png" alt="{{ site.initials }}" width="40" height="40">
+      <img class="footer-logo" src="{{ aroot }}assets/logo.png" alt="{{ site.initials }}" width="40" height="40">
       <div>
         <strong>{{ site.name }}</strong>
         <p class="muted">{{ site.footer_note }}</p>
@@ -154,9 +153,9 @@
     </div>
     <div class="footer-cols">
       <div class="footer-links">
-        <a href="{{ root }}index.html">Home</a>
-        <a href="{{ root }}portfolio/index.html">Portfólio</a>
-        <a href="{{ root }}portfolio/roadmap.html">Roadmap</a>
+        <a href="{{ root }}index.html">{{ _("Início") }}</a>
+        <a href="{{ root }}portfolio/index.html">{{ _("Portfólio") }}</a>
+        {% if show_roadmap %}<a href="{{ root }}portfolio/roadmap.html">{{ _("Roadmap") }}</a>{% endif %}
         {% if site.blog_external and site.blog_external.url %}
         <a href="{{ site.blog_external.url }}" target="_blank" rel="noopener noreferrer">{{ site.blog_external.label or "Blog" }} ↗</a>
         {% endif %}
@@ -164,12 +163,12 @@
       <div class="footer-links footer-external">
         <a href="{{ site.linkedin }}" data-umami-event="clique-linkedin" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
         <a href="{{ site.github }}" data-umami-event="clique-github" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        <a href="mailto:{{ site.email or 'heribertomarcio@gmail.com' }}" data-umami-event="clique-contato">Contato</a>
+        <a href="mailto:{{ site.email or 'heribertomarcio@gmail.com' }}" data-umami-event="clique-contato">{{ _("Contato") }}</a>
       </div>
     </div>
   </div>
 </footer>
 
-<script src="{{ root }}assets/motion.js"></script>
+<script src="{{ aroot }}assets/motion.js"></script>
 </body>
 </html>

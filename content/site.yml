@@ -1,4 +1,4 @@
-# Configuração do site. O conteúdo (textos) fica em content/home.md, content/curriculo.yml e content/portfolio/.
+# Configuração do site (em português; a versão em inglês fica em content/en/). O conteúdo (textos) fica em content/home.md, content/curriculo.yml e content/portfolio/.
 name: Heriberto Márcio da Silva Júnior
 short_name: Heriberto Márcio
 initials: HM
@@ -6,6 +6,10 @@ role_short: Engenheiro de IA · Dados · Software
 location: João Pessoa, PB · Remoto
 email: heribertomarcio@gmail.com
 url: https://heribertomarcio.tech
+# A documentação técnica de cada projeto fica no GitHub dele. Com "true", as páginas content/portfolio/<projeto>/*.md voltam a ser publicadas aqui.
+technical_docs: false
+# O roadmap (content/roadmap.md) é só para o meu planejamento. Com "true", ele vira a página portfolio/roadmap.html e aparece nos links do site.
+show_roadmap: false
 og_image: assets/images/og-card.jpg
 description: "Portfólio de Heriberto Márcio, Engenheiro de IA: soluções planejadas do papel até a produção com agentes, RAG, observabilidade, dados e infraestrutura."
 linkedin: https://www.linkedin.com/in/heribertomarcio/
@@ -38,7 +42,7 @@ images:
 section_titles:
   portfolio: Portfólio
 section_intro:
-  portfolio: "Soluções de Inteligência Artificial e engenharia apresentadas como produtos: problema real, proposta de valor, impacto medido e documentação técnica completa a um clique."
+  portfolio: "Soluções de Inteligência Artificial e engenharia apresentadas como produtos: problema real, proposta de valor, impacto medido e um caminho direto para conversar sobre a sua necessidade."
 side_all:
   portfolio: Todos os projetos
 noun:

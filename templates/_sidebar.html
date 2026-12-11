@@ -1,5 +1,17 @@
 <aside class="side">
   <nav aria-label="{{ sidebar.title }}">
+    {% if sidebar.projects is defined %}
+    {# Barra fixa do portfólio: só o nome dos projetos; o título volta à vitrine #}
+    <p class="side-title"><a href="{{ root }}{{ sidebar.home_url }}"{% if sidebar.current_home %} aria-current="page"{% endif %}>{{ sidebar.title }}</a></p>
+    <ul class="side-projects">
+      {% for x in sidebar.projects %}
+      <li><a href="{{ root }}{{ x.url }}"{% if x.current %} aria-current="page"{% endif %}>{{ x.title }}</a></li>
+      {% endfor %}
+      {% for x in sidebar.extra %}
+      <li><a href="{{ root }}{{ x.url }}"{% if x.current %} aria-current="page"{% endif %}>{{ x.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
     {% if sidebar.back %}<p class="side-back"><a href="{{ root }}{{ sidebar.back.url }}">← {{ sidebar.back.title }}</a></p>{% endif %}
     <p class="side-title">{{ sidebar.title }}</p>
     <ul class="side-top">
@@ -12,12 +24,13 @@
     <details{% if g.open %} open{% endif %}>
       <summary>{{ g.name }} <span class="count">{{ g.count }}</span></summary>
       <ul>
-        <li><a class="cat-link" href="{{ root }}{{ g.url }}">Ver todos de {{ g.name }}</a></li>
+        <li><a class="cat-link" href="{{ root }}{{ g.url }}">{{ _("Ver todos de {nome}", nome=g.name) }}</a></li>
         {% for x in g.entries %}
         <li><a href="{{ root }}{{ x.url }}"{% if x.current %} aria-current="page"{% endif %}>{{ x.title }}</a></li>
         {% endfor %}
       </ul>
     </details>
     {% endfor %}
+    {% endif %}
   </nav>
 </aside>

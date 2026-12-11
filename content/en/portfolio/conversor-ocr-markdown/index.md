@@ -1,0 +1,76 @@
+---
+title: OCR to Markdown converter
+pitch_badge: "Product · Document Automation"
+highlight_metric: "95.2% fidelity · Adaptive cost · Privacy"
+card_proof: "95.2% fidelity · 0 numeric errors"
+card_value: "Turns scanned PDFs and bad photos into clean Markdown while preserving tables and values."
+readiness: "Web interface and API with a processing queue, ready to use"
+tagline: "Turn scanned PDFs and difficult photos into structured text ready for search, AI and review."
+pitch_lead: "Receive scanned documents with headings, lists and tables rebuilt automatically — combining free local reading on clean pages with vision AI only where the document is hard, protecting dates and values from being altered."
+summary: Smart converter of scanned PDFs and photos to structured Markdown, with per-page cost savings and a lock against altered numbers.
+tags: [Smart OCR, Document Automation, Markdown, Privacy, Async API, Vision AI]
+audience:
+  - "Legal, accounting and administrative teams"
+  - "Teams building knowledge bases and RAG"
+  - "Companies with a legacy archive of PDFs or photos"
+proof:
+  - value: "95.2%"
+    label: "Reading fidelity (chrF)"
+    note: "Measured in an in-house benchmark in Portuguese — still reaching 92.6% even on low-quality photos."
+  - value: "Cost on demand"
+    label: "Adaptive routing per page"
+    note: "Clean pages run locally at zero cost; vision AI only steps in on pages where traditional OCR fails."
+  - value: "100%"
+    label: "Deterministic protection of numbers"
+    note: "Post-correction automatically validates dates, values and codes — discarding any attempt at invention."
+  - value: "Zero retention"
+    label: "Privacy by default"
+    note: "Uploaded files are deleted automatically right after processing."
+problem:
+  title: "Scanned documents become broken text — or an expensive AI bill"
+  text: "Digitizing contracts, reports and records usually forces a choice between cheap tools that break tables and fail silently on bad photos, or sending everything to paid vision models with no control over cost or fidelity."
+  pain_points:
+    - "Traditional OCR collapses on crooked photos, shadows or low resolution (dropping from 90% to under 1% reading accuracy)."
+    - "Tables, headings and lists turn into messy blocks nobody can reuse in RAG or editors."
+    - "Automatic AI corrections without validation can silently change a monetary value, ID number or date."
+solution:
+  title: "Adaptive reading guided by real data — maximum quality, paying only for what is needed"
+  text: "The converter evaluates reading quality page by page: it solves the easy ones locally in seconds, applies image treatment when it makes sense and calls vision AI only on the critical pages."
+  pillars:
+    - title: "Real reconstruction of structure"
+      desc: "Preserves the hierarchy of headings, lists and tables in clean Markdown — ready to feed AI agents or wikis."
+    - title: "Smart savings per page"
+      desc: "Sharp pages do not consume the paid API; automatic escalation guarantees high accuracy without inflating the bill."
+    - title: "Anti-hallucination lock on numbers"
+      desc: "The AI spell-check is verified mechanically: if any digit changes, the change is rejected."
+workflow:
+  - step: "01"
+    title: "Upload the PDF or photo"
+    desc: "Drag scanned documents into the web interface or send batches through the asynchronous API."
+  - step: "02"
+    title: "Automatic triage per page"
+    desc: "The system measures the sharpness and confidence of each page to pick the best engine with no manual intervention."
+  - step: "03"
+    title: "Reconstruction and safety lock"
+    desc: "Headings, lists and tables are assembled in Markdown and every numeric value is validated."
+  - step: "04"
+    title: "Download or plug into your workflow"
+    desc: "Get the clean Markdown (.md) file, follow the batch status and have the originals deleted afterwards."
+use_cases:
+  - impact: "AI & RAG Preparation"
+    title: "Clean ingestion for knowledge bases"
+    desc: "Convert manuals, regulations and old PDFs into structured Markdown that dramatically improves the accuracy of internal chatbots."
+  - impact: "Back Office & Legal"
+    title: "Reliable digitization of contracts and reports"
+    desc: "Extract clauses, deadlines and values from photographed documents with a guarantee that no number was changed."
+  - impact: "Batch Processing"
+    title: "Automation via API with an asynchronous queue"
+    desc: "Plug straight into internal systems to convert large volumes without blocking the user's flow."
+deliverables:
+  - "Adaptive pipeline validated by an in-house benchmark on Portuguese documents"
+  - "Web interface ready for single uploads and batch tracking"
+  - "FastAPI API, synchronous and queued asynchronous (/convert and /jobs)"
+  - "Optional post-correction with deterministic validation of dates, codes and values"
+  - "Automatic deletion of temporary files (privacy) and built-in observability"
+  - "87 automated tests and a Docker container ready to publish"
+---

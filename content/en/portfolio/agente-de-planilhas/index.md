@@ -1,0 +1,76 @@
+---
+title: Spreadsheet analyst agent
+pitch_badge: "Product · Conversational BI"
+highlight_metric: "100% accuracy · $0.36 / 1,000 analyses"
+card_proof: "100% accuracy · $0.36 / 1k analyses"
+card_value: "Crosses up to 5 spreadsheets with auditable calculations and zero invented numbers."
+readiness: "Ready for teams and other systems (web, REST API and Google A2A)"
+tagline: "Turn scattered spreadsheets into exact answers, charts and auditable reports in seconds."
+pitch_lead: "Upload Excel or CSV files, ask questions in plain language and get reliable analyses — even crossing up to 5 spreadsheets at once — with an automatic check that stops the AI from inventing numbers."
+summary: Conversational spreadsheet analysis platform that crosses up to 5 files with exact calculations, instant charts and protection against invented numbers.
+tags: [Conversational BI, Spreadsheets, Multi-tenant, Google A2A, DuckDB, Safe SQL]
+audience:
+  - "Finance, sales and operations teams"
+  - "Consultancies and data analysts"
+  - "ERPs and SaaS platforms via API or A2A"
+proof:
+  - value: "100%"
+    label: "Accuracy in real tests"
+    note: "13 of 13 cases approved by majority across 39 real runs — including cross-spreadsheet queries."
+  - value: "2.5 s"
+    label: "Median response time"
+    note: "From the natural-language question to the real calculation, a ready chart and an explained summary."
+  - value: "$0.36"
+    label: "Per 1,000 analyses"
+    note: "Predictable cost, viable to operate at scale in the daily routine of teams and customers."
+  - value: "Zero"
+    label: "Data leaks or destructive SQL"
+    note: "Read-only sandbox, multi-tenant isolation and mechanical verification of every number cited."
+problem:
+  title: "Decisions stall while waiting for someone to build the next pivot table"
+  text: "Companies run on top of scattered spreadsheets — sales, inventory, targets, costs — but turning those files into quick answers still depends on fragile formulas, manual hours or generic chatbots that make up the math."
+  pain_points:
+    - "Hours lost every week crossing Excel and CSV files by hand to answer simple management questions."
+    - "Ordinary AI chatbots 'guess' sums, averages and percentages without running a real calculation, creating financial risk."
+    - "Hard to offer self-service analysis to multiple customers or departments without mixing confidential data."
+solution:
+  title: "A data analyst on demand — fast as chat, exact as SQL"
+  text: "Instead of asking the AI model to do math in its head, the product converts your spreadsheets into an optimized analytical format, runs real queries in an isolated environment and checks every number before delivering the answer."
+  pillars:
+    - title: "Real crossing of up to 5 spreadsheets"
+      desc: "Combine sales, catalog, targets and costs in the same question — no need to copy columns or build VLOOKUPs."
+    - title: "Numeric anti-hallucination lock"
+      desc: "If a number shows up in the final text without having come from a real calculation run on the data, the system detects it and flags it."
+    - title: "Ready for people and for other systems"
+      desc: "An immediate web interface, a REST API to plug into your ERP and the Google A2A protocol so other agents can consume the service."
+workflow:
+  - step: "01"
+    title: "Upload your spreadsheets"
+    desc: "Drop in one or more Excel (.xlsx) or CSV files. The system identifies columns and types and organizes everything automatically."
+  - step: "02"
+    title: "Ask in natural language"
+    desc: "E.g.: 'Which category grew the most last quarter, crossing sales with the margins table?'"
+  - step: "03"
+    title: "Exact calculation + instant chart"
+    desc: "The engine runs the real query in seconds, generates visual charts and verifies the consistency of every number."
+  - step: "04"
+    title: "Export or integrate"
+    desc: "Download the auditable report with the queries used or connect straight to your software through an API Key or Google A2A."
+use_cases:
+  - impact: "Management & Finance"
+    title: "Management close in minutes"
+    desc: "Cross entries, cost centers and the planned budget to spot deviations without waiting for the BI team."
+  - impact: "Sales & Operations"
+    title: "Self-service sales diagnostics"
+    desc: "Sales leaders check margin by region, ABC curve and salesperson performance straight from CRM exports."
+  - impact: "SaaS & Agent Ecosystem"
+    title: "An embedded analytics engine"
+    desc: "Software companies plug multi-tenant conversational analysis into their own product with full isolation per customer."
+deliverables:
+  - "Web Playground interface ready for immediate use, with interactive charts"
+  - "Ephemeral demo mode with no login and automatic file deletion (privacy law compliance)"
+  - "Multi-tenant isolation by API Key with quotas and usage auditing"
+  - "REST API + SSE streaming and native support for the Google Agent2Agent (A2A) protocol"
+  - "128 automated tests covering SQL safety, isolation and data crossing"
+  - "Lean Docker container (~182 MiB under load), ready for your server"
+---

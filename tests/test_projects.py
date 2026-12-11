@@ -20,13 +20,15 @@ def site(tmp_path):
     content.mkdir()
     for name in ("site.yml", "home.md", "curriculo.yml", "roadmap.md"):
         shutil.copy(ROOT / "content" / name, content / name)
+    cfg = content / "site.yml"  # estes testes cobrem as páginas de documentação técnica, que o site real deixa desligadas
+    cfg.write_text(cfg.read_text(encoding="utf-8").replace("technical_docs: false", "technical_docs: true"), encoding="utf-8")
     for section in ("portfolio",):
         (content / section).mkdir()
     return tmp_path
 
 
 def run(site: Path) -> Path:
-    build.build_site(site, site / "dist")
+    build.build_site(site, site / "dist", langs=("pt",))  # conteúdo sintético: só em português
     return site / "dist"
 
 
@@ -58,7 +60,7 @@ def test_project_folder_builds_pitch_and_separate_doc_pages(site):
     assert 'href="../portfolio/meu-app/decisoes.html"' in cards
     assert "Doc técnica (3)" in cards
     pitch = read(out, "portfolio/meu-app/index.html")
-    assert 'class="product-page"' in pitch and '<aside class="side">' not in pitch
+    assert 'class="product-page"' in pitch and '<aside class="side">' in pitch  # a barra de projetos também aparece na página do produto
     assert 'href="../../portfolio/meu-app/decisoes.html"' in pitch
 
 

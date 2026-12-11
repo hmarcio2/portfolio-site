@@ -12,9 +12,10 @@ image: assets/images/proj-chat.jpg
 highlight_metric: "16/16 eval · ~1 s · 7 guardrails"
 card_proof: "100% fidelidade · ~1 s · 7 guardrails"
 card_value: "Responde em PT/EN só com fatos verificados da base — e sabe dizer 'não sei' sem inventar."
-readiness: "Widget leve + API SSE pronta p/ produção (108 MiB)"
+readiness: "Widget leve que se encaixa em qualquer site"
 target_host: "seudominio.com/api/chat"
 infra: "FastAPI · BM25 RAG · Streaming SSE · Docker"
+stack: [Python, FastAPI, JavaScript, BM25, RAG, SSE, Langfuse, Docker]
 repo: https://github.com/hmarcio2/portfolio-chat
 tagline: "Um assistente bilíngue que responde sobre seu negócio ou perfil em ~1 segundo — sem inventar fatos nem vazar informações."
 pitch_lead: "Widget embarcado leve que responde perguntas de visitantes, recrutadores ou clientes em português e inglês exclusivamente a partir de documentos curados, citando fontes, recusando temas fora de escopo e registrando feedback em tempo real."
@@ -83,5 +84,5 @@ deliverables:
   - "7 guardrails automáticos + mascaramento de PII integrados ao Langfuse"
   - "Avaliação real aprovada (16/16 casos) e 75 testes automatizados"
   - "Controle de taxa por IP e teto de gasto para operação segura em público"
-  - "Imagem Docker leve (108 MiB em repouso) pronta para deploy atrás de proxy HTTPS"
+  - "Container leve (108 MiB em repouso), pronto para publicar com HTTPS"
 ---
