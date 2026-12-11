@@ -296,3 +296,73 @@ def test_invalid_website_id_stops_the_build(tmp_path, monkeypatch):
     monkeypatch.setenv("ANALYTICS_WEBSITE_ID", '"><script>')
     with pytest.raises(build.BuildError):
         build.build_site(ROOT, tmp_path)
+
+
+# ---------------------------------------------------------------- SEO técnico
+def test_every_page_has_canonical_open_graph_and_twitter_tags(tmp_path):
+    pages = build.build_site(ROOT, tmp_path)
+    base = "https://heribertomarcio.tech"
+    for page in pages:
+        html = (tmp_path / page).read_text(encoding="utf-8")
+        canon = re.findall(r'<link rel="canonical" href="([^"]+)">', html)
+        assert len(canon) == 1 and canon[0].startswith(base + "/"), page
+        assert "index.html" not in canon[0], f"{page}: o canônico não deve terminar em index.html"
+        assert f'<meta property="og:url" content="{canon[0]}">' in html
+        for tag in ('og:title', 'og:description', 'og:image', 'twitter:card'):
+            assert re.search(rf'<meta (?:property|name)="{tag}"', html), f"{page}: falta {tag}"
+    assert 'rel="canonical" href="https://heribertomarcio.tech/"' in (tmp_path / "index.html").read_text(encoding="utf-8")
+
+
+def jpeg_size(path: Path) -> tuple[int, int]:
+    """Largura e altura de um JPEG lendo o cabeçalho (sem depender do Pillow)."""
+    data = path.read_bytes()
+    i = 2
+    while i < len(data):
+        marker = data[i + 1]
+        length = int.from_bytes(data[i + 2:i + 4], "big")
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        i += 2 + length
+    raise AssertionError("JPEG sem cabeçalho de tamanho")
+
+
+def test_sharing_image_exists_and_is_light(tmp_path):
+    build.build_site(ROOT, tmp_path)
+    card = tmp_path / "assets" / "images" / "og-card.jpg"
+    assert jpeg_size(card) == (1200, 630)
+    assert card.stat().st_size < 300 * 1024  # o WhatsApp ignora imagens maiores
+
+
+def test_json_ld_person_only_on_the_home(tmp_path):
+    import json
+    pages = build.build_site(ROOT, tmp_path)
+    home = (tmp_path / "index.html").read_text(encoding="utf-8")
+    blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', home, re.S)
+    assert len(blocks) == 1
+    dados = json.loads(blocks[0])
+    assert dados["@type"] == "Person" and dados["url"] == "https://heribertomarcio.tech/"
+    assert "https://github.com/hmarcio2" in dados["sameAs"] and dados["jobTitle"] == "Engenheiro de IA"
+    outras = [p for p in pages if p != "index.html" and "ld+json" in (tmp_path / p).read_text(encoding="utf-8")]
+    assert not outras
+
+
+def test_sitemap_lists_every_page_and_robots_points_to_it(tmp_path):
+    pages = build.build_site(ROOT, tmp_path)
+    sitemap = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
+    urls = re.findall(r"<loc>([^<]+)</loc>", sitemap)
+    assert len(urls) == len(pages) == len(set(urls))
+    assert "https://heribertomarcio.tech/" in urls and "https://heribertomarcio.tech/portfolio/" in urls
+    assert all(u.startswith("https://heribertomarcio.tech/") and "index.html" not in u for u in urls)
+    robots = (tmp_path / "robots.txt").read_text(encoding="utf-8")
+    assert "Allow: /" in robots and "Sitemap: https://heribertomarcio.tech/sitemap.xml" in robots
+    assert "sitemap.xml" not in pages and "robots.txt" not in pages
+
+
+def test_site_url_is_required_and_validated(site):
+    cfg = (site / "content" / "site.yml").read_text(encoding="utf-8")
+    (site / "content" / "site.yml").write_text(cfg.replace("url: https://heribertomarcio.tech\n", ""), encoding="utf-8")
+    with pytest.raises(build.BuildError, match="falta a chave 'url'"):
+        run(site)
+    (site / "content" / "site.yml").write_text(cfg.replace("url: https://heribertomarcio.tech", "url: http://x.com/"), encoding="utf-8")
+    with pytest.raises(build.BuildError, match="sem barra no fim"):
+        run(site)

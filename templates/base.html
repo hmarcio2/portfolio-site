@@ -5,6 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if path == "index.html" %}{{ title }}{% else %}{{ title }} · {{ site.short_name }}{% endif %}</title>
 <meta name="description" content="{{ description or site.description }}">
+{% set desc = description or site.description %}
+<link rel="canonical" href="{{ page_url(path) }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ page_url(path) }}">
+<meta property="og:image" content="{{ site.url }}/{{ site.og_image }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ title }}">
+<meta name="twitter:description" content="{{ desc }}">
+<meta name="twitter:image" content="{{ site.url }}/{{ site.og_image }}">
+{% if path == "index.html" %}
+{% set pessoa = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": site.name,
+  "url": site.url + "/",
+  "image": site.url + "/" + site.images.hero_portrait,
+  "jobTitle": site.role_short.split(" · ")[0],
+  "description": site.description,
+  "email": "mailto:" + site.email,
+  "address": {"@type": "PostalAddress", "addressLocality": site.location.split(",")[0], "addressCountry": "BR"},
+  "sameAs": [site.linkedin, site.github]
+} %}
+<script type="application/ld+json">{{ pessoa|tojson }}</script>
+{% endif %}
 <link rel="icon" type="image/x-icon" href="{{ root }}assets/favicon.ico">
 <link rel="icon" type="image/png" href="{{ root }}assets/logo.png">
 <script>

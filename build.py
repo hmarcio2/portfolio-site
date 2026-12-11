@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape
 
 import markdown
 import yaml
@@ -141,9 +142,11 @@ def load_site(content: Path) -> dict:
         cfg = yaml.safe_load((content / "site.yml").read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise BuildError(f"content/site.yml: YAML inválido (textos com ': ' precisam de aspas): {exc}") from None
-    for key in ("name", "linkedin", "github", "categories"):
+    for key in ("name", "linkedin", "github", "categories", "url"):
         if key not in cfg:
             raise BuildError(f"content/site.yml: falta a chave '{key}'")
+    if not re.fullmatch(r"https://[a-z0-9.-]+", str(cfg["url"])):
+        raise BuildError("content/site.yml: 'url' deve ser o endereço oficial sem barra no fim (ex.: https://exemplo.com)")
     return cfg
 
 
@@ -256,7 +259,8 @@ class Builder:
         self.env = Environment(loader=FileSystemLoader(str(templates)), autoescape=select_autoescape(["html"]),
                                trim_blocks=True, lstrip_blocks=True)
         self.env.filters["date_pt"] = fmt_date
-        self.env.globals.update(cat_name=self.cat_name, list_path=list_path, analytics_id=analytics_id(self.cfg))
+        self.env.globals.update(cat_name=self.cat_name, list_path=list_path, analytics_id=analytics_id(self.cfg),
+                                page_url=self.page_url)
         self.written: list[str] = []
 
     # -- utilidades --
@@ -281,6 +285,23 @@ class Builder:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8", newline="\n")
         self.written.append(path)
+
+    def page_url(self, path: str) -> str:
+        """Endereço oficial da página: a home é a raiz e as demais ficam sem o index.html."""
+        base = self.cfg["url"]
+        if path == "index.html":
+            return base + "/"
+        return f"{base}/{path[:-len('index.html')] if path.endswith('/index.html') else path}"
+
+    def seo_files(self) -> None:
+        """robots.txt e sitemap.xml (não entram na lista de páginas: não são HTML)."""
+        urls = sorted(self.page_url(p) for p in self.written if p.endswith(".html"))
+        itens = "".join(f"  <url><loc>{escape(u)}</loc></url>\n" for u in urls)
+        (self.out / "sitemap.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + itens + "</urlset>\n", encoding="utf-8", newline="\n")
+        (self.out / "robots.txt").write_text(
+            f"User-agent: *\nAllow: /\n\nSitemap: {self.cfg['url']}/sitemap.xml\n", encoding="utf-8", newline="\n")
 
     def cat_name(self, section: str, slug: str) -> str:
         return next(c["name"] for c in self.cats[section] if c["slug"] == slug)
@@ -312,6 +333,7 @@ class Builder:
             for e in self.entries[section]:
                 self.project_pages(e) if e.folder else self.entry_page(e)
         self.roadmap()
+        self.seo_files()
         return self.written
 
     def home(self) -> None:
