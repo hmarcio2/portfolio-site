@@ -55,7 +55,7 @@
 
     <nav class="nav" aria-label="Principal">
       <a class="nav-link" href="#como-funciona">Como funciona</a>
-      <a class="nav-link" href="#equipe">Equipe</a>
+      <!-- <a class="nav-link" href="#equipe">Equipe</a> volta junto com a seção da equipe -->
       <a class="nav-link" href="#duvidas">Dúvidas</a>
       <a class="nav-link" href="#local">Como chegar</a>
       <a class="nav-cta" href="https://wa.me/5583988669176?text=Ol%C3%A1!%20Vim%20pelo%20site%20do%20COIM%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar</a>
@@ -144,7 +144,10 @@
     </div>
   </section>
 
-  <!-- 2. EQUIPE: o fundo fica parado e o recorte do profissional troca -->
+  <!-- 2. EQUIPE: o fundo fica parado e o recorte do profissional troca.
+       ESCONDIDA até chegarem as fotos e os nomes reais. Para mostrar, apague as linhas <template> e </template>
+       em volta da seção e tire o link "Equipe" do comentário no menu. -->
+  <template>
   <section class="equipe" id="equipe" aria-roledescription="carrossel" aria-labelledby="titulo-equipe">
     <div class="container equipe-conteudo">
       <div class="equipe-titulo">
@@ -192,6 +195,7 @@
       </div>
     </div>
   </section>
+  </template>
 
   <!-- DÚVIDAS FREQUENTES. -->
   <section class="duvidas" id="duvidas" aria-labelledby="titulo-duvidas">
