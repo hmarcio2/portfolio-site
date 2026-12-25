@@ -29,6 +29,8 @@ Os arquivos `profissional-1.webp` a `-3.webp` são os originais dos recortes e n
 
 QR code para pedir avaliações: `impressos/qr-avaliacao-google.png` e `.svg`. Abre https://search.google.com/local/writereview?placeid=ChIJ1_VT6C_DrAcRivv9hfl1_e0 (o cliente precisa estar com a conta Google aberta). A pasta não precisa ir ao ar.
 
+Visitas e cliques: Umami, sem cookies, no painel de sites (site `coim`). Cada botão leva `data-umami-event="<canal>-<posição>"`. O script só conta no endereço de `data-domains`, em `index.html`: atualize se o domínio mudar.
+
 Serviços externos: Google Fonts (`Newsreader` e `DM Sans`) e o mapa incorporado do Google.
 
 Plaquinha para o balcão: `impressos/plaquinha-avaliacao-a5.pdf` (uma, 148 × 210 mm) e `plaquinha-avaliacao-a4-duas.pdf` (duas na mesma folha, com linha de corte). O texto fica em `plaquinha-avaliacao.html`: depois de editar, abra no Chrome e imprima em PDF, tamanho A5, sem margens. Se chegar o logo oficial, gere de novo.
