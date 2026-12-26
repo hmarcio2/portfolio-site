@@ -12,7 +12,7 @@ Depois abra `http://localhost:8046`.
 
 As fotografias em `img/` são ilustrativas e as três pessoas são fictícias; não representam a equipe nem o consultório real.
 
-A seção da equipe está **escondida** até chegarem as fotos e os nomes reais. Para mostrar, apague as linhas `<template>` e `</template>` em volta dela em `index.html` e tire o link "Equipe" do comentário no menu.
+A seção da equipe aparece com pessoas fictícias e o aviso "Imagem ilustrativa" em cada foto. Para escondê-la, ponha `<template>` e `</template>` em volta dela em `index.html` e comente o link "Equipe" no menu.
 
 1. **Equipe:** foto vertical `3:4`, da cintura para cima, com **fundo transparente** (WebP ou PNG, cerca de `900×1200 px`), salva em `img/`.
 2. Em `index.html`, em cada `<article class="slide">`, troque o `src` e o `alt`, preencha nome, função e registro e apague o `<span class="aviso">`.
